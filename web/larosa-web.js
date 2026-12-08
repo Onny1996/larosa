@@ -12,7 +12,7 @@
 
   /* ---------- utilità ---------- */
   function testo(url) {
-    return fetch(url, { cache: "no-cache" }).then(function (r) {
+    return fetch(url + (url.indexOf("?") < 0 ? "?" : "&") + "v=" + Date.now(), { cache: "no-store" }).then(function (r) {
       if (!r.ok) throw new Error("Non riesco a leggere " + url + " (" + r.status + ")");
       return r.text();
     });
@@ -81,7 +81,9 @@
         ";window.LA_ROSA_DATI=" + json(dati) + ";";
       var doc = html
         .replace("<head>", '<head><base href="' + HOST + 'edizione/">')
-        .replace('<script src="dati.js"></script>', "<script>" + datiJs + "</script>");
+        .replace('<script src="dati.js"></script>', "<script>" + datiJs + "</script>")
+        // sempre l'ultima versione dei file, anche se il telefono o GitHub ne hanno una copia vecchia
+        .replace(/(src|href)="([\w-]+\.(?:js|css))"/g, '$1="$2?v=' + Date.now() + '"');
       var fr = document.createElement("iframe");
       fr.setAttribute("aria-hidden", "true");
       fr.style.cssText = "position:fixed;left:-20000px;top:0;width:" + W + "px;height:120px;border:0;opacity:0;pointer-events:none;";
