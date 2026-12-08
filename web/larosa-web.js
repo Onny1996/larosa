@@ -41,6 +41,7 @@
       })();
     });
   }
+  function pesca(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
   function pausa(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
   function json(o) { return JSON.stringify(o).replace(/</g, "\\u003c"); }
   function carica(src) {
@@ -75,9 +76,9 @@
   }
 
   /* ---------- impaginazione nell'iframe nascosto ---------- */
-  function impagina(dati, config, tema) {
+  function impagina(dati, config, tema, seme) {
     return testo(HOST + "edizione/index.html").then(function (html) {
-      var datiJs = "window.LA_ROSA_TEMA=" + json(tema) + ";window.LA_ROSA_CONFIG=" + json(config) +
+      var datiJs = "window.LA_ROSA_SEME=" + Number(seme) + ";window.LA_ROSA_TEMA=" + json(tema) + ";window.LA_ROSA_CONFIG=" + json(config) +
         ";window.LA_ROSA_DATI=" + json(dati) + ";";
       var doc = html
         .replace("<head>", '<head><base href="' + HOST + 'edizione/">')
@@ -162,6 +163,7 @@
       "#larosa-ov .lr-temi{display:flex;gap:8px;justify-content:center;margin:0 0 14px;}",
       "#larosa-ov .lr-chip{all:unset;cursor:pointer;padding:8px 14px;border:3px solid #16110f;border-radius:999px;background:#fff;font:700 15px/1 'Comic Neue',sans-serif;}",
       "#larosa-ov .lr-chip[aria-pressed=true]{background:#16110f;color:#e9d63a;}",
+      "#larosa-ov .lr-dado{background:#e9d63a;box-shadow:3px 3px 0 #16110f;}",
       "#larosa-ov .lr-piede{display:flex;flex-direction:column;gap:10px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:#f4d6d4;border-top:4px solid #16110f;}",
       "#larosa-ov .lr-btn{all:unset;cursor:pointer;text-align:center;padding:14px 16px;border:3px solid #16110f;border-radius:14px;box-shadow:4px 4px 0 #16110f;font:400 24px/1 Bangers,'Impact',sans-serif;letter-spacing:.05em;}",
       "#larosa-ov .lr-btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #16110f;}",
@@ -202,7 +204,7 @@
     corpo.innerHTML = '<div class="lr-attesa"><div class="lr-errore"><b>Fischio dell\'arbitro.</b><br><span></span></div></div>';
     corpo.querySelector("span").textContent = (e && e.message) || String(e);
   }
-  function mostra(blob, dati, tema) {
+  function mostra(blob, dati, tema, seme) {
     blobCorrente = blob;
     nomeFile = "FantaGazzetta-giornata-" + dati.giornata + ".png";
     if (urlCorrente) URL.revokeObjectURL(urlCorrente);
@@ -211,15 +213,18 @@
     var puoCondividere = !!(navigator.canShare && navigator.canShare({ files: [file] }));
     corpo.innerHTML = '<div class="lr-temi" role="group" aria-label="Stile">' +
       '<button class="lr-chip" type="button" data-tema="cartoon">Cartoon</button>' +
-      '<button class="lr-chip" type="button" data-tema="classico">Classico</button></div>' +
+      '<button class="lr-chip" type="button" data-tema="classico">Classico</button>' +
+      '<button class="lr-chip lr-dado" type="button">🎲 Rifai</button></div>' +
       '<img class="lr-anteprima" alt="">' +
       '<p class="lr-nota">Giornata ' + Number(dati.giornata) + " · " + W + " px, pronta per il gruppo</p>";
     var im = corpo.querySelector("img");
     im.src = urlCorrente;
     im.alt = "Prima pagina della " + testata() + ", giornata " + dati.giornata;
-    Array.prototype.forEach.call(corpo.querySelectorAll(".lr-chip"), function (b) {
+    corpo.querySelector(".lr-dado").onclick = function () { genera(dati, cache.config, tema); };
+    corpo.querySelector(".lr-dado").setAttribute("aria-label", "Rifai con altre battute e un'altra grafica");
+    Array.prototype.forEach.call(corpo.querySelectorAll(".lr-chip[data-tema]"), function (b) {
       b.setAttribute("aria-pressed", String(b.dataset.tema === tema));
-      b.onclick = function () { if (b.dataset.tema !== tema) genera(dati, cache.config, b.dataset.tema); };
+      b.onclick = function () { if (b.dataset.tema !== tema) genera(dati, cache.config, b.dataset.tema, seme); };
     });
     var piede = document.createElement("div");
     piede.className = "lr-piede";
@@ -247,16 +252,18 @@
   }
 
   /* ---------- flusso ---------- */
-  function genera(dati, config, tema) {
-    attesa("Sto impaginando la prima pagina…");
+  // seme: stesso numero = stessa pagina. Se manca, se ne pesca uno nuovo (battute e grafica cambiano)
+  function genera(dati, config, tema, seme) {
+    seme = seme || 1 + Math.floor(Math.random() * 4294967294);
+    attesa(pesca(["Sto impaginando la prima pagina…", "Il direttore sta scegliendo il titolo…", "Gli inviati tornano dal bar…", "Sto disegnando i pupazzi…"]));
     var fr;
-    return impagina(dati, config, tema).then(function (f) {
+    return impagina(dati, config, tema, seme).then(function (f) {
       fr = f;
       attesa("Si stampa! Ancora un attimo…");
       return stampa(fr);
     }).then(function (blob) {
       fr.remove();
-      mostra(blob, dati, tema);
+      mostra(blob, dati, tema, seme);
     }).catch(function (e) {
       if (fr) fr.remove();
       errore(e);

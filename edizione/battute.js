@@ -123,9 +123,20 @@
   }
 
   function scrivi(d) {
-    const r = rng(d.giornata * 7919 + (d.data || "").length);
+    // Ogni edizione ha il suo seme: a ogni generazione cambiano storia, battute e grafica.
+    // Con lo stesso seme (d.seme) si ottiene di nuovo la stessa identica pagina.
+    const r = rng(d.seme != null ? d.seme : (Math.random() * 4294967296) >>> 0);
     const pick = (arr) => arr[Math.floor(r() * arr.length)];
     const A = analizza(d);
+    // La storia d'apertura non è sempre la più forte: si pesca tra quelle che se la giocano
+    (function () {
+      const top = A.storie[0].peso;
+      const candidate = A.storie.filter((s) => s.peso >= top - 22);
+      let tot = candidate.reduce((t, s) => t + s.peso - top + 30, 0), x = r() * tot;
+      const scelta = candidate.find((s) => (x -= s.peso - top + 30) < 0) || candidate[0];
+      A.storie.splice(A.storie.indexOf(scelta), 1);
+      A.storie.unshift(scelta);
+    })();
     const S = A.sq;
     const nome = (id) => (S[id] ? S[id].nome : id);
     const breve = (id) => (S[id] ? S[id].breve || S[id].nome : id);
@@ -154,7 +165,7 @@
       gw: p.gw, gl: p.gl, ptW: num(p.ptW), ptL: num(p.ptL), diff: num(p.diffPt),
       bomber: dW.migliore ? dW.migliore.nome : "", fv: dW.migliore ? num(dW.migliore.fv) : "",
       sv: dL.sv || 0, presL: pres(L), presW: pres(W),
-      ilW: il(W), IlW: cap(il(W)), ilL: il(L), IlL: cap(il(L)), delL: del(L)
+      ilW: il(W), IlW: cap(il(W)), ilL: il(L), IlL: cap(il(L)), delL: del(L), alL: al(L), alW: al(W)
     };
     const scusa = pick(SCUSE);
     const leaderTxt = A.leader
@@ -163,49 +174,49 @@
 
     const T = {
       cappotto: {
-        titolo: ["NOTTE FONDA", "CHE SBERLE", "{W} SPIETATO", "TUTTI A CASA", "LEZIONE {W}"],
-        occhiello: ["{Wn} travolge {Ln} {gw}-{gl}: partita finita prima di cominciare", "{IlW} non fa prigionieri: {gw} gol a {gl} e {ptW} fantapunti"],
-        commento: [["UNA FORMAZIONE", "DOPO L'ALTRA", "È L'ANNO ZERO"], ["IL FONDO", "NON ESISTE", "SI PUÒ SCAVARE"], ["SERVE", "UNA RIVOLUZIONE", "(O UNA APP NUOVA)"]]
+        titolo: ["NOTTE FONDA", "CHE SBERLE", "{W} SPIETATO", "TUTTI A CASA", "LEZIONE {W}", "MANITA E CAREZZE", "{L} ASFALTATO", "SENZA PIETÀ", "CHIAMATE IL 118"],
+        occhiello: ["{Wn} travolge {Ln} {gw}-{gl}: partita finita prima di cominciare", "{IlW} non fa prigionieri: {gw} gol a {gl} e {ptW} fantapunti", "{Ln} travolto {gl}-{gw}: a fine gara si cercano ancora i superstiti", "{IlW} gioca al gatto col topo: {gw}-{gl} e {ilL} chiede il cambio di lega"],
+        commento: [["UNA FORMAZIONE", "DOPO L'ALTRA", "È L'ANNO ZERO"], ["IL FONDO", "NON ESISTE", "SI PUÒ SCAVARE"], ["SERVE", "UNA RIVOLUZIONE", "(O UNA APP NUOVA)"], ["NON È UNA SCONFITTA", "È UN DOCUMENTARIO", "SULLA NATURA"]]
       },
       fotofinish: {
-        titolo: ["PER UN PELO", "MEZZO PUNTO", "AL FOTOFINISH", "CHE FORTUNA"],
-        occhiello: ["{Wn} batte {Ln} con {diff} punti di scarto: decide un dettaglio", "{ptW} a {ptL}: {ilW} vince col minimo sindacale"],
-        commento: [["IL CALCIO", "È FATTO", "DI CENTIMETRI"], ["UN BONUS", "VALE PIÙ", "DI MILLE TATTICHE"], ["VINCERE COSÌ", "È ANCORA", "PIÙ BELLO"]]
+        titolo: ["PER UN PELO", "MEZZO PUNTO", "AL FOTOFINISH", "CHE FORTUNA", "COL BRIVIDO", "CUORI DEBOLI", "AL MILLIMETRO"],
+        occhiello: ["{Wn} batte {Ln} con {diff} punti di scarto: decide un dettaglio", "{ptW} a {ptL}: {ilW} vince col minimo sindacale", "Serve il fotofinish: {ilW} la spunta per {diff} punti", "{Ln} a un passo dall'impresa: {diff} punti, la distanza di un'ammonizione"],
+        commento: [["IL CALCIO", "È FATTO", "DI CENTIMETRI"], ["UN BONUS", "VALE PIÙ", "DI MILLE TATTICHE"], ["VINCERE COSÌ", "È ANCORA", "PIÙ BELLO"], ["CHI PERDE COSÌ", "DORME MALE", "PER UNA SETTIMANA"]]
       },
       sorpasso: {
-        titolo: ["SORPASSO", "{W} IN VETTA", "CAMBIO AL VERTICE"],
-        occhiello: ["{Wn} batte {Ln} e si prende la testa della classifica", "{IlW} vince {gw}-{gl} e guarda tutti dall'alto"],
-        commento: [["LA CORONA", "PESA", "SU UNA TESTA SOLA"], ["COMANDA", "CHI ALLENA", "DAL DIVANO"]]
+        titolo: ["SORPASSO", "{W} IN VETTA", "CAMBIO AL VERTICE", "NUOVO RE", "{W} SUL TRONO", "LASSÙ C'È {W}"],
+        occhiello: ["{Wn} batte {Ln} e si prende la testa della classifica", "{IlW} vince {gw}-{gl} e guarda tutti dall'alto", "{gw}-{gl} {ilL}: {ilW} cambia indirizzo, ora abita in vetta", "Ribaltone in cima: {ilW} vince e si accomoda al primo posto"],
+        commento: [["LA CORONA", "PESA", "SU UNA TESTA SOLA"], ["COMANDA", "CHI ALLENA", "DAL DIVANO"], ["GODETEVELA", "FINCHÉ DURA", "(POCO)"], ["IN VETTA", "SI RESPIRA", "ARIA DI SFOTTÒ"]]
       },
       capolistaKO: {
-        titolo: ["CAPOLISTA KO", "TREMA LA VETTA", "{L} CADE"],
-        occhiello: ["La capolista inciampa: {Wn} passa {gw}-{gl}", "{IlL} perde e il campionato si riapre"],
-        commento: [["NESSUNO", "È IMBATTIBILE", "NEMMENO LORO"], ["LA VETTA", "È UN POSTO", "SCOMODO"]]
+        titolo: ["CAPOLISTA KO", "TREMA LA VETTA", "{L} CADE", "IL RE È NUDO", "VERTIGINI {L}"],
+        occhiello: ["La capolista inciampa: {Wn} passa {gw}-{gl}", "{IlL} perde e il campionato si riapre", "{IlW} fa lo sgambetto alla prima della classe: {gw}-{gl}", "Scivolone in vetta: {ilL} cade {gl}-{gw} e il gruppo esulta"],
+        commento: [["NESSUNO", "È IMBATTIBILE", "NEMMENO LORO"], ["LA VETTA", "È UN POSTO", "SCOMODO"], ["PIÙ ALTO SALI", "PIÙ FORTE", "È IL TONFO"]]
       },
       beffa: {
-        titolo: ["CHE BEFFA", "{L}, CHE ROSICATA"],
-        occhiello: ["{Ln} fa {ptL} punti e perde lo stesso", "Gran partita {delL}, ma {ilW} fa meglio"],
-        commento: [["GIOCARE BENE", "NON BASTA", "SERVE LA FORTUNA"]]
+        titolo: ["CHE BEFFA", "{L}, CHE ROSICATA", "BELLO MA INUTILE", "ROSICO D'AUTORE"],
+        occhiello: ["{Ln} fa {ptL} punti e perde lo stesso", "Gran partita {delL}, ma {ilW} fa meglio", "{ptL} punti non bastano: {ilL} si arrende {alW}"],
+        commento: [["GIOCARE BENE", "NON BASTA", "SERVE LA FORTUNA"], ["LA SFORTUNA", "HA UN NOME", "E UN CALENDARIO"]]
       },
       pirotecnico: {
-        titolo: ["SPETTACOLO", "PARI E PATTA", "BOTTA E RISPOSTA"],
-        occhiello: ["{Wn} e {Ln} pareggiano {gw}-{gl}: nessuno vince, tutti si lamentano"],
-        commento: [["IL PAREGGIO", "SCONTENTA", "TUTTI"]]
+        titolo: ["SPETTACOLO", "PARI E PATTA", "BOTTA E RISPOSTA", "FUOCHI D'ARTIFICIO", "TUTTI CONTENTI (NO)"],
+        occhiello: ["{Wn} e {Ln} pareggiano {gw}-{gl}: nessuno vince, tutti si lamentano", "{gw}-{gl} tra {Wn} e {Ln}: tanti gol, nessun vincitore, molte recriminazioni"],
+        commento: [["IL PAREGGIO", "SCONTENTA", "TUTTI"], ["UN PUNTO", "A TESTA", "E UN MUSO LUNGO"]]
       },
       beffaGol: {
-        titolo: ["SEGNA {gl} E PERDE", "BEFFA {L}", "GOL INUTILI"],
-        occhiello: ["{Ln} fa {gl} gol e ne prende {gw}: il calcio a volte è una barzelletta", "{IlW} vince {gw}-{gl}: per {ilL} gol bellissimi e punti zero"],
-        commento: [["SEGNARE", "NON BASTA", "SE POI NE PRENDI DI PIÙ"], ["LA DIFESA", "È UN OPTIONAL", "(COME LA VITTORIA)"]]
+        titolo: ["SEGNA {gl} E PERDE", "BEFFA {L}", "GOL INUTILI", "DIFESA IN FERIE", "{gl} GOL, ZERO PUNTI"],
+        occhiello: ["{Ln} fa {gl} gol e ne prende {gw}: il calcio a volte è una barzelletta", "{IlW} vince {gw}-{gl}: per {ilL} gol bellissimi e punti zero", "{gl} gol non bastano {alL}: la difesa era in gita"],
+        commento: [["SEGNARE", "NON BASTA", "SE POI NE PRENDI DI PIÙ"], ["LA DIFESA", "È UN OPTIONAL", "(COME LA VITTORIA)"], ["ATTACCO DA SERIE A", "DIFESA", "DA CALCETTO"]]
       },
       maledizione: {
-        titolo: ["MALEDIZIONE {L}", "ANCORA ZERO", "CERCASI VITTORIA"],
-        occhiello: ["{Ln} perde ancora: la prima vittoria resta un miraggio"],
-        commento: [["C'È SEMPRE", "UNA PRIMA VOLTA", "(NON OGGI)"]]
+        titolo: ["MALEDIZIONE {L}", "ANCORA ZERO", "CERCASI VITTORIA", "CHI L'HA VISTA?", "{L} SENZA PACE"],
+        occhiello: ["{Ln} perde ancora: la prima vittoria resta un miraggio", "{IlW} passa {gw}-{gl} e {ilL} allunga la striscia: quella sbagliata", "Si cerca un esorcista: {ilL} perde anche contro {ilW}"],
+        commento: [["C'È SEMPRE", "UNA PRIMA VOLTA", "(NON OGGI)"], ["LA SPERANZA", "È L'ULTIMA", "A MORIRE. QUASI"]]
       },
       vittoria: {
-        titolo: ["{W} VOLA", "AVANTI {W}", "{W} C'È"],
-        occhiello: ["{Wn} supera {Ln} {gw}-{gl}", "{IlW} vince e convince: {ptW} punti"],
-        commento: [["UNA VITTORIA", "CHE VALE", "UNA STAGIONE"]]
+        titolo: ["{W} VOLA", "AVANTI {W}", "{W} C'È", "PRATICA {W}", "TRE PUNTI E VIA"],
+        occhiello: ["{Wn} supera {Ln} {gw}-{gl}", "{IlW} vince e convince: {ptW} punti", "{IlW} batte {ilL} senza fronzoli: {gw}-{gl}"],
+        commento: [["UNA VITTORIA", "CHE VALE", "UNA STAGIONE"], ["ZITTI ZITTI", "SI VA", "LONTANO"]]
       }
     }[main.tipo];
 
@@ -214,7 +225,11 @@
       if (v.sv >= 2) return `${v.Ln} si ferma a ${v.ptL}: ${fill(pick(TRIBUNA), v)}${v.bomber ? `. ${v.bomber} ne fa ${v.fv}` : ""}`;
       return `${v.Ln} chiude a ${v.ptL} contro i ${v.ptW} ${del(W)}${v.bomber ? `: ${v.bomber} da ${v.fv}` : ""}`;
     })();
-    const sottoB = `${leaderTxt}. Il presidente ${v.presL}: «${scusa}»`;
+    const sottoB = pick([
+      `${leaderTxt}. Il presidente ${v.presL}: «${scusa}»`,
+      `${leaderTxt}. ${v.presL} a fine gara: «${scusa}»`,
+      `${leaderTxt}. Dal ${v.presL}-pensiero: «${scusa}»`
+    ]);
 
     // Notizia di spalla: la seconda storia, o la partita più strana tra le altre.
     const altre = A.partite.filter((x) => x !== p);
@@ -240,13 +255,18 @@
       ? pick([
           `${cap(il(sfigato.id))} di ${pres(sfigato.id)} aspetta ancora la prima vittoria dopo ${sfigato.v + sfigato.n + sfigato.p} giornate. Chi l'ha vista, chiami il numero verde della Lega`,
           `${pres(sfigato.id)} (${breve(sfigato.id)}) ha chiesto alla Lega di introdurre il pareggio come vittoria morale. Domanda respinta`,
-          `Ultim'ora: avvistata una vittoria ${del(sfigato.id)}. Era un miraggio. Il presidente ${pres(sfigato.id)} ci aveva creduto`
+          `Ultim'ora: avvistata una vittoria ${del(sfigato.id)}. Era un miraggio. Il presidente ${pres(sfigato.id)} ci aveva creduto`,
+          `${pres(sfigato.id)} ha comprato un quadrifoglio, un cornetto rosso e un ferro di cavallo. ${cap(il(sfigato.id))} ha perso lo stesso`,
+          `La Lega valuta di intitolare a ${pres(sfigato.id)} il premio "Ci ho provato". Unico candidato, unico vincitore (finalmente)`,
+          `Avviso ai naviganti: ${il(sfigato.id)} non vince da ${sfigato.v + sfigato.n + sfigato.p} giornate. Per scaramanzia, non nominatelo nel gruppo`
         ])
       : flopG
       ? pick([
           `${breve(flopG.squadra)}, ${flopG.nome} prende ${num(flopG.fv)}${flopG.nota ? ` (${flopG.nota})` : ""}. Il presidente ${pres(flopG.squadra)}: «Lo avevo schierato per scaramanzia»`,
           `${flopG.nome} chiude a ${num(flopG.fv)}: ${al(flopG.squadra)} valutano di schierare il magazziniere`,
-          `${flopG.nome} (${num(flopG.fv)}) è stato visto in campo. Pare.`
+          `${flopG.nome} (${num(flopG.fv)}) è stato visto in campo. Pare.`,
+          `${flopG.nome}, ${num(flopG.fv)}: ${il(flopG.squadra)} chiede il rimborso del cartellino`,
+          `Segnalato ${flopG.nome} (${num(flopG.fv)}) in giro per il campo con la cartina: cercava la porta`
         ])
       : `Classifica cortissima: tutti contro tutti, nessuno contro nessuno`;
 
@@ -255,7 +275,11 @@
     frasi.push(fill(pick([
       "C'è una giornata che non dimenticheremo, ed è questa. Non per la qualità del gioco, che pure c'è stata, ma per quello che ci racconta di noi.",
       "Il fantacalcio è lo sport più crudele del mondo: ti illude il sabato e ti presenta il conto la domenica sera.",
-      "Lunedì mattina, caffè, cornetto e classifica. Qualcuno sorride, qualcuno ha già silenziato il gruppo."
+      "Lunedì mattina, caffè, cornetto e classifica. Qualcuno sorride, qualcuno ha già silenziato il gruppo.",
+      "Dicono che il fantacalcio sia un gioco. Lo dicono quelli che stanno in testa alla classifica.",
+      "Un'altra giornata in archivio, un'altra settimana di sfottò garantiti. Ecco com'è andata, senza sconti per nessuno.",
+      "Mettetevi comodi, spegnete le notifiche del gruppo e leggete con calma: qualcuno ne esce bene, qualcun altro no.",
+      "Si è giocato, si è sofferto, si è imprecato contro il bonus mancato. In una parola: fantacalcio."
     ]), v));
     // Ogni frase di partita pesca da un mazzo e non si ripete nello stesso numero.
     const giaDette = new Set();
@@ -264,20 +288,25 @@
       pari: [
         (x, a, b) => `Tra ${a} e ${b} finisce ${x.gol[0]}-${x.gol[1]}: un pareggio che non fa felice nessuno e accontenta solo il notaio.`,
         (x, a, b) => `${a} e ${b} si dividono la posta, ${num(x.pt[0])} a ${num(x.pt[1])}: tanto rumore, un punto a testa.`,
-        (x, a, b) => `${x.gol[0]}-${x.gol[1]} tra ${a} e ${b}: la partita che nessuno ricorderà, tranne chi l'ha giocata.`
+        (x, a, b) => `${x.gol[0]}-${x.gol[1]} tra ${a} e ${b}: la partita che nessuno ricorderà, tranne chi l'ha giocata.`,
+        (x, a, b) => `${a} e ${b} non si fanno male: ${x.gol[0]}-${x.gol[1]}, stretta di mano e via al bar.`
       ],
       corto: [
         (x) => `${cap(il(x.W))} supera ${il(x.L)} per ${num(x.diffPt)}: in certi uffici lo chiamerebbero errore di arrotondamento, qui si chiama vittoria.`,
-        (x) => `${cap(il(x.W))} vince di un soffio, ${num(x.ptW)} a ${num(x.ptL)}: ${il(x.L)} rivede il replay e non dorme.`
+        (x) => `${cap(il(x.W))} vince di un soffio, ${num(x.ptW)} a ${num(x.ptL)}: ${il(x.L)} rivede il replay e non dorme.`,
+        (x) => `Tra ${il(x.W)} e ${il(x.L)} ballano ${num(x.diffPt)} punti: basta un mezzo voto e cambia la settimana di due persone.`
       ],
       largo: [
         (x) => `${cap(il(x.W))} rifila ${x.gw} gol ${al(x.L)}: ${num(x.ptW)} a ${num(x.ptL)}, senza storia e senza pietà.`,
-        (x) => `${x.gw}-${x.gl} ${del(x.W)} ${al(x.L)}: più che una partita, una lezione privata.`
+        (x) => `${x.gw}-${x.gl} ${del(x.W)} ${al(x.L)}: più che una partita, una lezione privata.`,
+        (x) => `${cap(il(x.L))} esce dal campo con ${x.gw} gol sul groppone: ${il(x.W)} non ha avuto pietà, e nemmeno educazione.`
       ],
       normale: [
+        (x) => `${cap(il(x.W))} porta a casa il ${x.gw}-${x.gl} contro ${il(x.L)}: nessun miracolo, solo buon senso.`,
+        (x) => `${cap(il(x.L))} cede ${x.gl}-${x.gw} ${al(x.W)} e scopre che sperare non è una tattica.`,
         (x) => `${cap(il(x.W))} batte ${il(x.L)} ${x.gw}-${x.gl}, con la serenità di chi aveva letto le probabili formazioni.`,
         (x) => `${cap(il(x.W))} passa ${x.gw}-${x.gl} contro ${il(x.L)}: niente di spettacolare, tre punti e a casa.`,
-        (x) => `${cap(il(x.W))} la spunta ${x.gw}-${x.gl} su ${il(x.L)}, ${num(x.ptW)} a ${num(x.ptL)}: vittoria da ragionieri, ma vittoria.`,
+        (x) => `${cap(il(x.W))} la spunta ${x.gw}-${x.gl} contro ${il(x.L)}, ${num(x.ptW)} a ${num(x.ptL)}: vittoria da ragionieri, ma vittoria.`,
         (x) => `${x.gw}-${x.gl} ${del(x.W)} contro ${il(x.L)}: chi ha fatto la formazione merita un caffè pagato.`
       ]
     };
@@ -290,7 +319,8 @@
     A.senzaVittorie.forEach((s) => frasi.push(`Una parola per ${il(s.id)} di ${pres(s.id)}: zero vittorie in ${s.v + s.n + s.p} giornate. Gli scienziati della Lega studiano il caso; i tifosi, più semplicemente, hanno smesso di guardare.`));
     if (A.ultimo && !A.maiVinto(A.ultimo)) frasi.push(`In fondo alla classifica resta ${il(A.ultimo)}. Ma il campionato è lungo, dicono. Lo dicono sempre quelli in fondo.`);
 
-    const titoloSveglia = pick(["Il lunedì dei verdetti", "La legge del più forte", "Caffè amaro per qualcuno", "Una giornata da ricordare"]);
+    const titoloSveglia = pick(["Il lunedì dei verdetti", "La legge del più forte", "Caffè amaro per qualcuno", "Una giornata da ricordare",
+      "Chi ride e chi rosica", "Il bello e il brutto", "Lezioni di vita (e di formazione)", "Verdetti senza appello", "Il giorno dopo"]);
 
     // Promo: il migliore della giornata
     const promo = A.topG
@@ -299,11 +329,11 @@
 
     // Le pagelle dei presidenti: voto dai fantapunti, giudizio dai fatti.
     const GIUDIZI = {
-      top: ["Spietato. Nemmeno il CT avrebbe fatto meglio.", "Formazione perfetta: ha indovinato pure il portiere.", "Da incorniciare e appendere al bar."],
-      buono: ["Concreto come un ombrello a novembre.", "Pratico, cinico, antipatico. Bravo.", "Sa quello che fa. Sembra."],
-      medio: ["Il minimo sindacale, ma sindacale vero.", "Né carne né pesce: contorno.", "Compitino svolto, niente lode."],
-      scarso: ["Rimandato a settembre.", "Distratto: guardava il fantamercato.", "Ha schierato col cuore. Il cuore ha sbagliato."],
-      disastro: ["Formazione fatta dal gatto.", "Chiamate qualcuno. Chiunque.", "Da rivedere. Tutto. Anche il nome della squadra."]
+      top: ["Spietato. Nemmeno il CT avrebbe fatto meglio.", "Formazione perfetta: ha indovinato pure il portiere.", "Da incorniciare e appendere al bar.", "Mago. Qualcuno controlli se ha la sfera di cristallo.", "Lezione di fantacalcio: prendete appunti."],
+      buono: ["Concreto come un ombrello a novembre.", "Pratico, cinico, antipatico. Bravo.", "Sa quello che fa. Sembra.", "Niente fuochi d'artificio, ma la luce l'ha accesa.", "Solido. Noioso. Efficace."],
+      medio: ["Il minimo sindacale, ma sindacale vero.", "Né carne né pesce: contorno.", "Compitino svolto, niente lode.", "Sei politico. Molto politico.", "Presente. Giustificato."],
+      scarso: ["Rimandato a settembre.", "Distratto: guardava il fantamercato.", "Ha schierato col cuore. Il cuore ha sbagliato.", "La formazione l'ha fatta in fila alla posta.", "Ci ha provato. Si è visto poco."],
+      disastro: ["Formazione fatta dal gatto.", "Chiamate qualcuno. Chiunque.", "Da rivedere. Tutto. Anche il nome della squadra.", "Ha confuso il fantacalcio con la tombola.", "Non giudicabile: serve un perito."]
     };
     const usati = new Set();
     const prendi = (arr) => { const lib = arr.filter((x) => !usati.has(x)); const x = pick(lib.length ? lib : arr); usati.add(x); return x; };
@@ -337,8 +367,12 @@
         etichetta: `IL PRESIDENTE ${del(L).toUpperCase()}`,
         nome: v.presL, frase: scusa
       },
-      didascalia: `La gioia ${del(W)}, la delusione ${del(L)}. Nel riquadro: il presidente ${v.presL}`,
-      firmaInviati: "di INVIATI SPECIALI AL BAR",
+      didascalia: pick([
+        `La gioia ${del(W)}, la delusione ${del(L)}. Nel riquadro: il presidente ${v.presL}`,
+        `Festa grande ${del(W)}, musi lunghi ${del(L)}. Nel riquadro: ${v.presL} cerca spiegazioni`,
+        `${cap(il(W))} esulta, ${il(L)} si consola al bar. Nel riquadro: il presidente ${v.presL}, irraggiungibile al telefono`
+      ]),
+      firmaInviati: pick(["di INVIATI SPECIALI AL BAR", "dal NOSTRO INVIATO IN CURVA", "di CORRISPONDENTI DAL DIVANO", "dalla REDAZIONE SPORTIVA (E SPORTIVISSIMA)"]),
       spalla: spallaTesto,
       pungiglione,
       sveglia: { titolo: titoloSveglia, testo: frasi },

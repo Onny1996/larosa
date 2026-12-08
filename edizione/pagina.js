@@ -13,6 +13,12 @@
   d.lega = Object.assign({}, DEF, d.lega, C.lega || {});
   const ov = C.squadre || {};
   d.squadre = d.squadre.map((s) => Object.assign({}, s, ov[s.id] || {}));
+  // Il seme dell'edizione: nuovo a ogni generazione, a meno che non venga indicato (?seme=123)
+  // per rifare identica una pagina già vista.
+  const seme = Number(new URLSearchParams(location.search).get("seme")) || Number(window.LA_ROSA_SEME) ||
+    1 + Math.floor(Math.random() * 4294967294);
+  d.seme = seme;
+  document.body.dataset.seme = String(seme);
   const B = window.LaRosaBattute;
   const T = B.scrivi(d);
   const num = B.num;
@@ -96,11 +102,17 @@
   const partita = T.analisi.partite.find((p) => (p.casa === W && p.ospite === P) || (p.casa === P && p.ospite === W));
   const tema = (new URLSearchParams(location.search).get("tema")) || window.LA_ROSA_TEMA || C.tema || "classico";
   const cartoon = tema === "cartoon" && window.LaRosaCartoon;
-  if (cartoon) document.body.classList.add("cartoon");
-  $("foto").innerHTML = cartoon ? window.LaRosaCartoon.scena(partita, sq, d.giornata) : stadio(partita);
+  if (cartoon) {
+    document.body.classList.add("cartoon");
+    // un pizzico di disordine da fumetto: titolo e testata inclinati ogni volta in modo diverso
+    const giro = (n) => ((seme >>> n) % 100) / 100;
+    $("titolo").style.transform = `rotate(${(-3.2 + giro(3) * 4).toFixed(1)}deg)`;
+    $("testata").style.transform = `rotate(${(-2.4 + giro(9) * 2.6).toFixed(1)}deg)`;
+  }
+  $("foto").innerHTML = cartoon ? window.LaRosaCartoon.scena(partita, sq, d.giornata, seme) : stadio(partita);
   $("foto").setAttribute("aria-label", `Il tabellone: ${breve(partita.casa)} ${partita.gol[0]}, ${breve(partita.ospite)} ${partita.gol[1]}`);
   provaFoto($("foto"), [`../foto/${W}.jpg`, `../foto/${W}.png`]);
-  $("riquadro-foto").innerHTML = cartoon ? window.LaRosaCartoon.segnaletica(breve(P), d.giornata, sq[P]) : segnaletica(breve(P), d.giornata);
+  $("riquadro-foto").innerHTML = cartoon ? window.LaRosaCartoon.segnaletica(breve(P), d.giornata, sq[P], seme) : segnaletica(breve(P), d.giornata);
   provaFoto($("riquadro-foto"), [`../foto/presidenti/${P}.jpg`, `../foto/presidenti/${P}.png`]);
 
   function provaFoto(box, srcs) {
@@ -204,6 +216,11 @@
       box.style.fontSize = (px(box) - 1) + "px";
       sb.style.fontSize = (px(sb) - 2) + "px";
       sb.parentNode.style.fontSize = (px(sb.parentNode) - 1) + "px";
+    }
+    // Anche la frase del presidente nel riquadro giallo deve stare dentro la foto
+    const fr = document.querySelector(".riquadro-frase");
+    for (let i = 0; i < 12 && fr.getBoundingClientRect().bottom > ap.getBoundingClientRect().bottom - 10; i++) {
+      fr.style.fontSize = (px(fr) - 1) + "px";
     }
     document.body.dataset.altezza = String(Math.ceil(document.documentElement.scrollHeight));
     document.body.dataset.pronto = "1";
