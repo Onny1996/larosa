@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>La Rosa — installa sul telefono</title>
+<link rel="stylesheet" href="edizione/fonts.css">
+<style>
+  :root { --carta: #f4d6d4; --magenta: #b40f50; --giallo: #e9d63a; --ink: #16110f; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--carta); color: var(--ink); font: 700 17px/1.45 'Comic Neue', 'Comic Sans MS', system-ui, sans-serif; }
+  header { background: var(--magenta); border-bottom: 4px solid var(--ink); padding: 22px 18px 18px; color: #fff; }
+  h1 { font: 400 64px/0.9 Bangers, Impact, sans-serif; letter-spacing: .03em; margin: 0; text-shadow: 4px 4px 0 var(--ink); }
+  header p { margin: 8px 0 0; font-size: 16px; }
+  main { max-width: 34rem; margin: 0 auto; padding: 20px 16px 48px; }
+  h2 { font: 400 30px/1 Bangers, Impact, sans-serif; letter-spacing: .03em; margin: 28px 0 10px; }
+  h2 span { display: inline-grid; place-items: center; width: 40px; height: 40px; margin-right: 8px; border-radius: 50%; background: var(--giallo); border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); }
+  .riquadro { background: #fff; border: 3px solid var(--ink); border-radius: 16px; box-shadow: 5px 5px 0 var(--ink); padding: 14px 16px; }
+  .riquadro p { margin: 0 0 8px; } .riquadro p:last-child { margin: 0; }
+  ol { margin: 0; padding-left: 1.3em; } li { margin: 0 0 6px; }
+  button, .segnalibro { all: unset; cursor: pointer; display: block; text-align: center; margin: 12px 0 0; padding: 14px 16px; border: 3px solid var(--ink); border-radius: 14px; box-shadow: 4px 4px 0 var(--ink); font: 400 24px/1 Bangers, Impact, sans-serif; letter-spacing: .05em; background: var(--giallo); }
+  button:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+  button:focus-visible, .segnalibro:focus-visible { outline: 3px solid #2f6fd6; outline-offset: 3px; }
+  .segnalibro { background: var(--magenta); color: #fff; display: inline-block; }
+  #ok { min-height: 1.4em; margin: 8px 0 0; color: var(--magenta); }
+  code { font: 600 14px/1.3 ui-monospace, Consolas, monospace; background: var(--carta); padding: 1px 5px; border-radius: 6px; }
+  .piccolo { font-size: 14px; opacity: .8; }
+</style>
+</head>
+<body>
+<header>
+  <h1>LA ROSA</h1>
+  <p>La prima pagina della lega, fatta dal telefono e mandata su WhatsApp.</p>
+</header>
+<main>
+  <h2><span>1</span>Copia il segnalibro</h2>
+  <div class="riquadro">
+    <p>Tocca il pulsante: il codice del segnalibro finisce negli appunti.</p>
+    <button type="button" id="copia">Copia il segnalibro</button>
+    <p id="ok" role="status"></p>
+  </div>
+
+  <h2><span>2</span>Salvalo nei preferiti</h2>
+  <div class="riquadro">
+    <p><b>Android (Chrome)</b></p>
+    <ol>
+      <li>Metti questa pagina nei preferiti (⋮ → ☆).</li>
+      <li>Apri i Preferiti, tieni premuto quello appena creato → <b>Modifica</b>.</li>
+      <li>Nome: <code>LA ROSA</code>. Nell'URL cancella tutto e incolla.</li>
+    </ol>
+    <p style="margin-top:12px"><b>iPhone (Safari)</b></p>
+    <ol>
+      <li>Condividi → <b>Aggiungi ai preferiti</b>, nome <code>LA ROSA</code>.</li>
+      <li>Apri i Preferiti → <b>Modifica</b> → tocca LA ROSA.</li>
+      <li>Nel campo indirizzo cancella tutto e incolla.</li>
+    </ol>
+    <p class="piccolo" style="margin-top:12px">Dal computer: trascina questo pulsante nella barra dei preferiti → <a class="segnalibro" id="trascina" href="#">LA ROSA</a></p>
+  </div>
+
+  <h2><span>3</span>Usalo dopo la giornata</h2>
+  <div class="riquadro">
+    <ol>
+      <li>Apri <b>leghe.fantacalcio.it</b> ed entra nella lega (con il tuo accesso, come sempre).</li>
+      <li><b>Android:</b> scrivi <code>LA ROSA</code> nella barra degli indirizzi e tocca il preferito che compare.<br><b>iPhone:</b> apri i Preferiti e tocca LA ROSA.</li>
+      <li>Aspetta qualche secondo, poi <b>Condividi su WhatsApp</b> → scegli il gruppo.</li>
+    </ol>
+    <p class="piccolo" style="margin-top:10px">Vuoi una giornata vecchia? Aprila nel calendario della lega prima di toccare il segnalibro.</p>
+  </div>
+  <p class="piccolo">Il segnalibro usa l'accesso che hai già fatto sul sito: nessuna password passa da qui, e l'immagine nasce sul tuo telefono.</p>
+</main>
+<script>
+  var CODICE = "javascript:(function()%7Bif(!%2F(%5E%7C%5C.)fantacalcio%5C.it%24%2F.test(location.hostname))%7Balert('Apri%20prima%20la%20tua%20lega%20su%20leghe.fantacalcio.it%2C%20poi%20tocca%20di%20nuovo%20LA%20ROSA.')%3Blocation.href%3D'https%3A%2F%2Fleghe.fantacalcio.it'%3Breturn%7Dwindow.LA_ROSA_CONFIG%3D%7B%22tema%22%3A%22cartoon%22%2C%22lega%22%3A%7B%22testata%22%3A%22La%20Rosa%22%2C%22motto%22%3A%22Tutto%20il%20rosa%20del%20fantacalcio%22%2C%22sito%22%3A%22www.larosa.fanta%22%2C%22prezzo%22%3A%22euro%200%2C00%22%2C%22annoFondazione%22%3A2026%2C%22direttore%22%3A%22Ugo%20Tabellino%22%7D%7D%3Bvar%20s%3Ddocument.createElement('script')%3Bs.src%3D'https%3A%2F%2Fonny1996.github.io%2Flarosa%2Fweb%2Flarosa-web.js%3F'%2BDate.now()%3Bdocument.body.appendChild(s)%7D)()";
+  document.getElementById("trascina").href = CODICE;
+  document.getElementById("trascina").onclick = function (e) { e.preventDefault(); };
+  document.getElementById("copia").onclick = function () {
+    var ok = document.getElementById("ok");
+    function fatto() { ok.textContent = "Copiato! Ora passa al punto 2."; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(CODICE).then(fatto, vecchio);
+    } else vecchio();
+    function vecchio() {
+      var t = document.createElement("textarea");
+      t.value = CODICE; document.body.appendChild(t); t.select();
+      try { document.execCommand("copy"); fatto(); } catch (e) { ok.textContent = "Copia non riuscita: tieni premuto per copiare."; }
+      t.remove();
+    }
+  };
+</script>
+</body>
+</html>

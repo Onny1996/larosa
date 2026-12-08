@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1080">
+<title>La Rosa — prima pagina</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="stile.css">
+</head>
+<body>
+<main class="pagina" id="pagina" aria-live="polite">
+  <header class="testa">
+    <div class="riga-alta">
+      <span class="sito"><i class="tri"></i><b id="sito"></b></span>
+      <span class="dati-numero" id="numero"></span>
+    </div>
+    <h1 class="testata" id="testata"></h1>
+    <p class="motto" id="motto"></p>
+  </header>
+
+  <section class="promo" aria-label="In evidenza">
+    <div class="sponsor sponsor-sx"><b id="spot-1-titolo"></b><span id="spot-1-testo"></span></div>
+    <div class="promo-centro">
+      <p class="promo-occhiello" id="promo-occhiello"></p>
+      <p class="promo-titolo" id="promo-titolo"></p>
+      <p class="promo-sotto" id="promo-sotto"></p>
+    </div>
+    <div class="promo-flop" id="promo-flop"></div>
+    <div class="sponsor sponsor-dx"><b id="spot-2-titolo"></b><span id="spot-2-testo"></span></div>
+  </section>
+
+  <section class="apertura" id="apertura">
+    <div class="foto" id="foto" role="img"></div>
+    <div class="apertura-testi">
+      <p class="occhiello" id="occhiello"></p>
+      <h2 class="titolo" id="titolo"></h2>
+      <p class="sommario"><span id="sommario-1"></span></p>
+      <p class="sommario"><span id="sommario-2"></span></p>
+    </div>
+    <div class="apertura-basso">
+      <figure class="riquadro">
+        <figcaption class="riquadro-etichetta" id="riquadro-etichetta"></figcaption>
+        <div class="riquadro-foto" id="riquadro-foto"></div>
+        <p class="riquadro-frase"><b id="riquadro-nome"></b> resiste<br><span id="riquadro-frase"></span></p>
+      </figure>
+      <div class="commento">
+        <p class="commento-label">Il commento</p>
+        <p class="commento-righe" id="commento"></p>
+        <p class="commento-firma">di <b id="commento-firma"></b></p>
+      </div>
+      <div class="didascalia">
+        <p class="firma-inviati" id="firma-inviati"></p>
+        <p id="didascalia"></p>
+        <p class="spalla"><b id="spalla-titolo"></b> <span id="spalla-testo"></span></p>
+      </div>
+    </div>
+  </section>
+
+  <p class="pungiglione"><b>IL PUNGIGLIONE</b> <i>di</i> <b class="rosso">BAR SPORT</b> <span id="pungiglione"></span></p>
+
+  <section class="piede">
+    <article class="sveglia">
+      <header>
+        <p class="sveglia-label">LA SVEGLIA <span>di <b id="sveglia-firma"></b></span></p>
+        <h3 class="sveglia-titolo" id="sveglia-titolo"></h3>
+      </header>
+      <div class="sveglia-testo" id="sveglia-testo"></div>
+      <section class="pagelle" aria-label="Pagelle"><h3>LE PAGELLE <span>dei presidenti</span></h3><div class="pagelle-griglia" id="pagelle"></div></section>
+    </article>
+    <aside class="tabellone" aria-label="Risultati e classifica">
+      <h3>Risultati <span id="tab-giornata"></span></h3>
+      <table class="risultati" id="risultati"></table>
+      <h3>Classifica</h3>
+      <table class="classifica" id="classifica"></table>
+    </aside>
+  </section>
+  <p class="demo-bollo" id="demo-bollo" hidden>Edizione dimostrativa · lega inventata</p>
+</main>
+<script src="dati.js"></script>
+<script src="battute.js"></script>
+<script src="cartoon.js"></script>
+<script src="pagina.js"></script>
+</body>
+</html>

@@ -1,0 +1,173 @@
+/* La Rosa — prima pagina. Formato 1080 px di larghezza, pensato per l'immagine WhatsApp. */
+:root {
+  --carta: #f4d6d4;
+  --carta-scura: #e9c3c1;
+  --inchiostro: #161314;
+  --giallo: #e9d63a;
+  --magenta: #b40f50;
+  --blu: #1d4e9e;
+  --notte: #10233a;
+  --bianco: #fffdfa;
+  --serif: "Source Serif 4", Georgia, serif;
+  --cond: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --display: "Anton", "Arial Narrow", sans-serif;
+  --slab: "Alfa Slab One", Georgia, serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--carta-scura); }
+body { width: 1080px; margin: 0 auto; background: var(--carta); color: var(--inchiostro); font-family: var(--serif); -webkit-font-smoothing: antialiased; }
+::selection { background: var(--giallo); color: var(--inchiostro); }
+
+.pagina { position: relative; padding: 18px 40px 28px; overflow: hidden; }
+.pagina::before { /* grana della carta */
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 20; mix-blend-mode: multiply; opacity: .5;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .3 0 0 0 0 .32 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---------- Testata ---------- */
+.riga-alta { display: flex; justify-content: space-between; align-items: center; border-top: 1.5px solid var(--inchiostro); padding-top: 5px; font-size: 14px; }
+.sito { display: flex; align-items: center; gap: 8px; font-family: var(--serif); font-weight: 700; }
+.tri { display: inline-block; width: 22px; height: 8px; background: linear-gradient(90deg, #1d8a3c 0 33%, var(--bianco) 33% 66%, #c8102e 66%); }
+.dati-numero { font-variant-numeric: tabular-nums; }
+.dati-numero b { color: var(--magenta); font-weight: 700; }
+.testata { font-family: var(--display); font-weight: 400; text-align: center; line-height: .86; letter-spacing: -.012em; font-size: 210px; margin: 10px 0 2px; white-space: nowrap; }
+.motto { text-align: center; font-family: var(--serif); font-size: 23px; font-weight: 600; letter-spacing: -.01em; margin-bottom: 12px; }
+.motto i { display: inline-block; width: 22px; height: 22px; border-radius: 50%; vertical-align: -4px; margin: 0 6px; background: radial-gradient(circle at 35% 30%, #ff7aa8, var(--magenta) 60%, #7d0a37); }
+
+/* ---------- Striscia promo ---------- */
+.promo { display: grid; grid-template-columns: 168px 1fr 112px 168px; gap: 12px; height: 118px; margin-bottom: 12px; }
+.sponsor { background: #0d0d0d; color: var(--bianco); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 10px; gap: 6px; }
+.sponsor b { font-family: var(--display); font-weight: 400; font-size: 27px; line-height: .95; letter-spacing: .01em; }
+.sponsor span { font-family: var(--cond); font-weight: 500; font-size: 14px; line-height: 1.1; color: #f2b9cf; }
+.sponsor-sx b { color: var(--giallo); }
+.promo-centro { border-top: 5px solid var(--giallo); border-bottom: 5px solid var(--giallo); display: flex; flex-direction: column; justify-content: center; padding: 0 6px; }
+.promo-occhiello { font-family: var(--cond); font-weight: 500; font-size: 19px; letter-spacing: .01em; }
+.promo-titolo { font-family: var(--slab); color: var(--magenta); font-size: 44px; line-height: 1; letter-spacing: -.005em; white-space: nowrap; }
+.promo-sotto { font-family: var(--serif); font-weight: 700; font-size: 18px; line-height: 1.15; }
+.promo-flop { background: var(--magenta); color: var(--bianco); transform: rotate(2.5deg); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 6px; box-shadow: 0 3px 8px rgba(80, 0, 30, .25); }
+.promo-flop small { font-family: var(--serif); font-style: italic; font-size: 15px; }
+.promo-flop strong { font-family: var(--display); font-weight: 400; font-size: 42px; line-height: 1; margin: 2px 0 4px; }
+.promo-flop span { font-family: var(--cond); font-weight: 700; font-size: 14px; line-height: 1; text-transform: uppercase; }
+
+/* ---------- Apertura ---------- */
+.apertura { position: relative; height: 890px; overflow: hidden; background: var(--notte); }
+.foto { position: absolute; inset: 0; }
+.foto svg, .foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.foto img { filter: saturate(1.05) contrast(1.05); }
+.foto::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(16, 35, 58, .55) 0%, rgba(16, 35, 58, 0) 42%, rgba(16, 35, 58, 0) 62%, rgba(10, 20, 34, .6) 100%); }
+.apertura-testi { position: relative; z-index: 2; padding: 14px 16px 0; text-align: center; }
+.occhiello { font-family: var(--serif); font-weight: 700; font-size: 37px; line-height: 1.05; letter-spacing: -.012em; color: #e4e4e4; text-shadow: 0 2px 6px rgba(0, 0, 0, .45); text-wrap: balance; }
+.titolo { font-family: var(--display); font-weight: 400; color: var(--giallo); line-height: .84; letter-spacing: -.008em; font-size: 228px; white-space: nowrap; margin: 4px 0 8px; text-shadow: 0 6px 18px rgba(0, 0, 0, .35); }
+.titolo.due-righe { white-space: normal; }
+.sommario { font-family: var(--serif); font-size: 29px; line-height: 1.14; letter-spacing: -.015em; margin: 7px auto 0; max-width: 960px; text-wrap: balance; }
+.sommario span { background: var(--bianco); color: var(--inchiostro); padding: 1px 10px 3px; box-decoration-break: clone; -webkit-box-decoration-break: clone; outline: 1.5px solid rgba(0, 0, 0, .25); outline-offset: -1.5px; }
+
+.apertura-basso { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; top: 520px; display: grid; grid-template-columns: 272px 1fr 300px; gap: 18px; padding: 0 16px 22px; align-items: start; }
+.riquadro { position: relative; margin-top: 28px; }
+.riquadro-etichetta { font-family: var(--cond); font-weight: 700; font-size: 16px; color: var(--bianco); text-transform: uppercase; letter-spacing: .02em; text-align: center; margin-bottom: 6px; text-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
+.riquadro-foto { position: relative; height: 168px; border: 7px solid var(--bianco); background: #cfd6dd; transform: rotate(-2deg); box-shadow: 0 8px 18px rgba(0, 0, 0, .45); overflow: hidden; }
+.riquadro-foto svg, .riquadro-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.riquadro-frase { position: relative; background: var(--giallo); margin: -4px 14px 0; padding: 10px 12px 12px; text-align: center; font-family: var(--cond); font-weight: 800; font-size: 25px; line-height: 1.04; color: var(--inchiostro); box-shadow: 0 6px 14px rgba(0, 0, 0, .3); }
+.riquadro-frase b { color: var(--blu); }
+
+.commento { text-align: center; margin-top: 26px; justify-self: center; }
+.commento-label { font-family: var(--serif); font-style: italic; font-weight: 700; color: #8fb6ff; font-size: 23px; text-shadow: 0 1px 4px rgba(0, 0, 0, .6); }
+.commento-righe { font-family: var(--serif); font-weight: 600; font-size: 27px; line-height: 1.32; text-transform: uppercase; letter-spacing: -.01em; margin-top: 4px; }
+.commento-righe span { background: var(--giallo); padding: 1px 8px 2px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.commento-firma { font-family: var(--serif); font-style: italic; color: var(--bianco); font-size: 18px; margin-top: 6px; text-shadow: 0 1px 4px rgba(0, 0, 0, .6); }
+
+.didascalia { color: #f1f1f1; font-family: var(--serif); font-size: 17px; line-height: 1.25; text-align: center; margin-top: 30px; text-shadow: 0 1px 4px rgba(0, 0, 0, .7); }
+.firma-inviati { font-family: var(--cond); font-weight: 700; font-size: 17px; letter-spacing: .02em; text-transform: uppercase; margin-bottom: 4px; }
+.spalla { margin-top: 16px; padding-top: 12px; border-top: 1.5px solid rgba(255, 255, 255, .5); font-size: 19px; }
+.spalla b { display: block; font-family: var(--display); font-weight: 400; color: var(--giallo); font-size: 36px; line-height: 1; text-transform: uppercase; letter-spacing: .005em; }
+
+/* ---------- Pungiglione ---------- */
+.pungiglione { margin: 14px 64px 0; padding: 6px 0; border-top: 1.5px solid var(--inchiostro); border-bottom: 1.5px solid var(--inchiostro); font-family: var(--serif); font-size: 17px; line-height: 1.3; }
+.pungiglione b { font-family: var(--slab); font-weight: 400; font-size: 17px; letter-spacing: .01em; }
+.pungiglione b.rosso { color: var(--magenta); }
+.pungiglione span { font-style: italic; margin-left: 10px; }
+
+/* ---------- Piede ---------- */
+.piede { display: grid; grid-template-columns: 1fr 392px; gap: 26px; margin-top: 16px; }
+.sveglia header { display: flex; justify-content: space-between; align-items: baseline; border-top: 4px solid var(--magenta); padding-top: 6px; margin-bottom: 10px; }
+.sveglia-label { font-family: var(--serif); font-weight: 700; font-style: italic; color: var(--magenta); font-size: 21px; letter-spacing: .02em; line-height: 1.1; }
+.sveglia-label span { display: block; color: var(--inchiostro); font-size: 17px; letter-spacing: 0; }
+.sveglia-titolo { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 38px; letter-spacing: -.015em; }
+.sveglia-testo { columns: 2; column-gap: 22px; column-rule: 1px solid rgba(22, 19, 20, .35); font-size: 15.5px; line-height: 1.36; text-align: justify; hyphens: auto; }
+.sveglia-testo p + p { text-indent: 1.2em; }
+.sveglia-testo p:first-child::first-letter { float: left; font-size: 64px; line-height: .82; padding: 4px 6px 0 0; color: var(--magenta); font-weight: 400; }
+
+.tabellone { background: #0d0d0d; color: var(--bianco); padding: 16px 18px 14px; align-self: start; }
+.tabellone h3 { font-family: var(--display); font-weight: 400; font-size: 30px; line-height: 1; text-transform: uppercase; color: var(--giallo); letter-spacing: .01em; border-bottom: 2px solid var(--giallo); padding-bottom: 4px; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: baseline; }
+.tabellone h3 span { font-family: var(--cond); font-weight: 700; font-size: 17px; color: #f2b9cf; }
+.tabellone table { width: 100%; border-collapse: collapse; font-family: var(--cond); font-variant-numeric: tabular-nums; }
+.tabellone table + h3 { margin-top: 14px; }
+.risultati td { padding: 5px 0 4px; border-bottom: 1px solid rgba(255, 255, 255, .16); font-size: 19px; font-weight: 500; line-height: 1.05; }
+.risultati td small { display: block; font-size: 14px; color: #c9a9b6; }
+.risultati .gol { text-align: right; font-family: var(--display); font-weight: 400; font-size: 30px; white-space: nowrap; }
+.risultati .vince { font-weight: 800; }
+.classifica td { padding: 3px 0; border-bottom: 1px solid rgba(255, 255, 255, .12); font-size: 18px; font-weight: 500; }
+.classifica .pos { width: 30px; color: #c9a9b6; }
+.classifica .mov { width: 24px; text-align: center; font-size: 13px; }
+.classifica .su { color: #79d98d; } .classifica .giu { color: #ff7d9b; }
+.classifica .pt { text-align: right; font-weight: 800; font-size: 21px; }
+.classifica tr:first-child td { color: var(--giallo); }
+
+.pagelle { margin-top: 14px; border-top: 4px solid var(--inchiostro); padding-top: 6px; }
+.pagelle h3 { font-family: var(--slab); font-weight: 400; font-size: 22px; margin-bottom: 6px; }
+.pagelle h3 span { font-family: var(--serif); font-style: italic; font-size: 16px; color: #5a4446; margin-left: 8px; }
+.pagelle-griglia { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid rgba(22, 19, 20, .4); }
+.pagella { display: grid; grid-template-columns: 1fr auto; column-gap: 6px; align-items: baseline; padding: 6px 10px 7px 0; border-bottom: 1px solid rgba(22, 19, 20, .4); }
+.pagella { border-right: 1px solid rgba(22, 19, 20, .4); padding-left: 10px; }
+.pagella b { font-family: var(--cond); font-weight: 800; font-size: 16px; line-height: 1; text-transform: uppercase; }
+.pagella strong { font-family: var(--display); font-weight: 400; font-size: 32px; line-height: .9; font-variant-numeric: tabular-nums; }
+.pagella strong.alto { color: #1d7a3a; } .pagella strong.basso { color: var(--magenta); }
+.pagella p { grid-column: 1 / -1; font-size: 13.5px; line-height: 1.22; margin-top: 2px; }
+.demo-bollo { position: absolute; right: 40px; bottom: 6px; font-family: var(--cond); font-weight: 700; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--magenta); }
+
+/* =========================================================
+   Tema CARTOON — stessa impaginazione, disegnata a fumetti
+   ========================================================= */
+.cartoon { --fumetto: "Comic Neue", "Comic Sans MS", sans-serif; --sfx: "Bangers", "Anton", sans-serif; }
+.cartoon .testata { font-family: var(--sfx); letter-spacing: .02em; color: var(--inchiostro); text-shadow: 7px 7px 0 var(--magenta); transform: rotate(-1.5deg); }
+.cartoon .motto { font-family: var(--fumetto); font-weight: 700; }
+.cartoon .sponsor { border: 4px solid var(--inchiostro); box-shadow: 5px 5px 0 var(--inchiostro); }
+.cartoon .sponsor-sx { transform: rotate(-2deg); background: #ffd23f; color: var(--inchiostro); }
+.cartoon .sponsor-sx b { color: var(--inchiostro); font-family: var(--sfx); letter-spacing: .03em; }
+.cartoon .sponsor-sx span { color: var(--inchiostro); font-family: var(--fumetto); font-weight: 700; }
+.cartoon .sponsor-dx { transform: rotate(2deg); background: #3fb4ea; color: var(--inchiostro); }
+.cartoon .sponsor-dx b { font-family: var(--sfx); letter-spacing: .03em; color: var(--bianco); -webkit-text-stroke: 1.5px var(--inchiostro); }
+.cartoon .sponsor-dx span { color: var(--inchiostro); font-family: var(--fumetto); font-weight: 700; }
+.cartoon .promo-flop { border: 4px solid var(--inchiostro); box-shadow: 5px 5px 0 var(--inchiostro); }
+.cartoon .promo-flop strong { font-family: var(--sfx); }
+
+.cartoon .apertura { height: 1040px; border: 6px solid var(--inchiostro); box-shadow: 8px 8px 0 var(--inchiostro); background: #3fb4ea; }
+.cartoon .foto::after { display: none; }
+.cartoon .occhiello { font-family: var(--sfx); font-weight: 400; letter-spacing: .03em; font-size: 40px; color: var(--bianco); -webkit-text-stroke: 2px var(--inchiostro); paint-order: stroke fill; text-shadow: 3px 3px 0 var(--inchiostro); }
+.cartoon .titolo { color: #ffd23f; -webkit-text-stroke: 6px var(--inchiostro); paint-order: stroke fill; text-shadow: 10px 10px 0 var(--inchiostro); transform: rotate(-2deg); margin: 10px 0 18px; }
+.cartoon .sommario { font-family: var(--fumetto); font-weight: 700; font-size: 24px; line-height: 1.5; letter-spacing: -.01em; }
+.cartoon .sommario span { outline: none; border: 3px solid var(--inchiostro); border-radius: 14px; padding: 3px 14px 5px; box-shadow: 4px 4px 0 var(--inchiostro); }
+.cartoon .apertura-basso { top: 772px; }
+.cartoon .riquadro { margin-top: 0; }
+.cartoon .riquadro-etichetta, .cartoon .firma-inviati { font-family: var(--sfx); font-weight: 400; letter-spacing: .04em; font-size: 19px; color: var(--bianco); -webkit-text-stroke: 1px var(--inchiostro); text-shadow: 2px 2px 0 var(--inchiostro); }
+.cartoon .riquadro-foto { border: 6px solid var(--bianco); outline: 4px solid var(--inchiostro); box-shadow: 8px 8px 0 var(--inchiostro); height: 150px; }
+.cartoon .riquadro-frase { font-family: var(--fumetto); border: 4px solid var(--inchiostro); border-radius: 18px; box-shadow: 5px 5px 0 var(--inchiostro); font-size: 22px; }
+.cartoon .commento { margin-top: 0; }
+.cartoon .commento-label { font-family: var(--sfx); font-style: normal; font-weight: 400; letter-spacing: .05em; color: var(--bianco); -webkit-text-stroke: 1.5px var(--inchiostro); text-shadow: 3px 3px 0 var(--inchiostro); font-size: 28px; }
+.cartoon .commento-righe { font-family: var(--sfx); font-weight: 400; letter-spacing: .04em; font-size: 31px; line-height: 1.4; }
+.cartoon .commento-righe span { border: 3px solid var(--inchiostro); padding: 0 10px; box-shadow: 4px 4px 0 var(--inchiostro); }
+.cartoon .commento-firma { font-family: var(--fumetto); font-style: normal; font-weight: 700; color: var(--inchiostro); text-shadow: none; }
+.cartoon .didascalia { margin-top: 0; background: var(--bianco); color: var(--inchiostro); text-shadow: none; border: 4px solid var(--inchiostro); border-radius: 16px; box-shadow: 6px 6px 0 var(--inchiostro); padding: 10px 12px 12px; font-family: var(--fumetto); font-weight: 700; font-size: 16px; }
+.cartoon .didascalia .firma-inviati { color: var(--magenta); -webkit-text-stroke: 0; text-shadow: none; }
+.cartoon .spalla { border-top: 3px dashed var(--inchiostro); font-size: 17px; }
+.cartoon .spalla b { font-family: var(--sfx); color: var(--magenta); font-size: 34px; letter-spacing: .02em; }
+
+.cartoon .pungiglione { font-family: var(--fumetto); font-weight: 700; border: 4px solid var(--inchiostro); border-radius: 14px; background: var(--bianco); box-shadow: 5px 5px 0 var(--inchiostro); padding: 8px 14px; margin-top: 22px; }
+.cartoon .sveglia-titolo { font-family: var(--sfx); font-style: normal; letter-spacing: .02em; }
+.cartoon .sveglia-testo p:first-child::first-letter { font-family: var(--sfx); }
+.cartoon .pagelle h3 { font-family: var(--sfx); font-size: 30px; letter-spacing: .03em; }
+.cartoon .pagella strong { font-family: var(--sfx); font-size: 40px; -webkit-text-stroke: 1px var(--inchiostro); }
+.cartoon .pagella p { font-family: var(--fumetto); font-weight: 700; font-size: 13px; }
+.cartoon .tabellone { border: 4px solid var(--inchiostro); box-shadow: 8px 8px 0 var(--magenta); transform: rotate(.6deg); }
+.cartoon .tabellone h3 { font-family: var(--sfx); letter-spacing: .04em; }
+.cartoon .risultati .gol { font-family: var(--sfx); }
