@@ -133,6 +133,8 @@
     });
   }
 
+  function testata() { var c = window.LA_ROSA_CONFIG || cache.config || {}; return (c.lega && c.lega.testata) || "Fanta Gazzetta dello Sport"; }
+
   /* ---------- schermo sul telefono ---------- */
   var ov, corpo, nomeFile, blobCorrente, urlCorrente;
   function stile() {
@@ -175,8 +177,8 @@
     ov = document.createElement("div");
     ov.id = "larosa-ov";
     ov.setAttribute("role", "dialog");
-    ov.setAttribute("aria-label", "La Rosa, prima pagina");
-    ov.innerHTML = '<div class="lr-testa"><p class="lr-testata">LA ROSA</p>' +
+    ov.setAttribute("aria-label", testata() + ", prima pagina");
+    ov.innerHTML = '<div class="lr-testa"><p class="lr-testata">' + testata().replace(/\s+del(?:lo|la|l'|le|)\s+.*$/i, "").toUpperCase() + '</p>' +
       '<button class="lr-chiudi" type="button" aria-label="Chiudi">×</button></div>' +
       '<div class="lr-corpo"></div>';
     ov.querySelector(".lr-chiudi").onclick = chiudi;
@@ -200,7 +202,7 @@
   }
   function mostra(blob, dati, tema) {
     blobCorrente = blob;
-    nomeFile = "LaRosa-giornata-" + dati.giornata + ".png";
+    nomeFile = "FantaGazzetta-giornata-" + dati.giornata + ".png";
     if (urlCorrente) URL.revokeObjectURL(urlCorrente);
     urlCorrente = URL.createObjectURL(blob);
     var file = new File([blob], nomeFile, { type: "image/png" });
@@ -212,7 +214,7 @@
       '<p class="lr-nota">Giornata ' + Number(dati.giornata) + " · " + W + " px, pronta per il gruppo</p>";
     var im = corpo.querySelector("img");
     im.src = urlCorrente;
-    im.alt = "Prima pagina de La Rosa, giornata " + dati.giornata;
+    im.alt = "Prima pagina della " + testata() + ", giornata " + dati.giornata;
     Array.prototype.forEach.call(corpo.querySelectorAll(".lr-chip"), function (b) {
       b.setAttribute("aria-pressed", String(b.dataset.tema === tema));
       b.onclick = function () { if (b.dataset.tema !== tema) genera(dati, cache.config, b.dataset.tema); };
@@ -223,7 +225,7 @@
       var wa = document.createElement("button");
       wa.type = "button"; wa.className = "lr-btn lr-wa"; wa.textContent = "Condividi su WhatsApp";
       wa.onclick = function () {
-        navigator.share({ files: [file], title: "La Rosa" }).catch(function (e) {
+        navigator.share({ files: [file], title: testata() }).catch(function (e) {
           if (e && e.name !== "AbortError") scarica();
         });
       };

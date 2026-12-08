@@ -28,7 +28,15 @@
   document.title = `${L.testata} — ${d.giornata}ª giornata`;
   $("sito").textContent = L.sito || "";
   $("numero").innerHTML = `${esc(dataTxt.charAt(0).toUpperCase() + dataTxt.slice(1))} Anno ${anno} – numero ${d.giornata} <b>${esc(L.prezzo || "")}</b>`;
-  $("testata").textContent = L.testata;
+  // "Fanta Gazzetta dello Sport": la coda ("dello Sport") va piccola sotto, come nelle testate vere
+  const coda = (L.testata || "").match(/^(.+?)\s+(del(?:lo|la|l'|le|)\s+\S.*)$/i);
+  if (coda) {
+    $("testata").textContent = coda[1];
+    const s = document.createElement("span");
+    s.className = "testata-coda";
+    s.textContent = coda[2];
+    $("testata").appendChild(s);
+  } else $("testata").textContent = L.testata;
   const motto = (L.motto || "").split(/\s+/);
   const meta = Math.ceil(motto.length / 2);
   $("motto").innerHTML = `${esc(motto.slice(0, meta).join(" "))}<i></i>${esc(motto.slice(meta).join(" "))}`;
@@ -181,14 +189,17 @@
   function impagina() {
     adatta($("testata"), 210, 110);
     adatta($("promo-titolo"), 44, 24);
+    const px = (el) => parseFloat(getComputedStyle(el).fontSize);
     const t = $("titolo");
     if (!adatta(t, 228, 118)) {
       t.classList.add("due-righe");
       t.style.fontSize = "150px";
+      // al massimo due righe: con nomi lunghi si stringe, così non copre i giocatori
+      const lh = () => parseFloat(getComputedStyle(t).lineHeight) || px(t) * 0.84;
+      for (let s = 150; s > 80 && t.offsetHeight > lh() * 2.2; s -= 6) t.style.fontSize = s + "px";
     }
     // Il box degli inviati non deve uscire dalla foto d'apertura: se il testo è lungo, si stringe
     const box = document.querySelector(".didascalia"), ap = $("apertura"), sb = document.querySelector(".spalla b");
-    const px = (el) => parseFloat(getComputedStyle(el).fontSize);
     for (let i = 0; i < 14 && box.getBoundingClientRect().bottom > ap.getBoundingClientRect().bottom - 16; i++) {
       box.style.fontSize = (px(box) - 1) + "px";
       sb.style.fontSize = (px(sb) - 2) + "px";

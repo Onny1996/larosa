@@ -31,6 +31,7 @@ body { width: 1080px; margin: 0 auto; background: var(--carta); color: var(--inc
 .dati-numero { font-variant-numeric: tabular-nums; }
 .dati-numero b { color: var(--magenta); font-weight: 700; }
 .testata { font-family: var(--display); font-weight: 400; text-align: center; line-height: .86; letter-spacing: -.012em; font-size: 210px; margin: 10px 0 2px; white-space: nowrap; }
+.testata-coda { display: block; font-size: .3em; line-height: 1; text-align: right; letter-spacing: .01em; margin: -.1em .2em .05em 0; }
 .motto { text-align: center; font-family: var(--serif); font-size: 23px; font-weight: 600; letter-spacing: -.01em; margin-bottom: 12px; }
 .motto i { display: inline-block; width: 22px; height: 22px; border-radius: 50%; vertical-align: -4px; margin: 0 6px; background: radial-gradient(circle at 35% 30%, #ff7aa8, var(--magenta) 60%, #7d0a37); }
 
