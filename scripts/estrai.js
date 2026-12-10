@@ -46,7 +46,7 @@ async function laRosaEstrai(opzioni) {
   const maglia = (t) => { try { return (typeof t.mm === "string" ? JSON.parse(t.mm) : t.mm || {}).colori || []; } catch (e) { return []; } };
   const squadre = squadreRaw.map((t) => ({
     id: String(t.id), nome: t.n, breve: breve(t.n), presidente: t.nu,
-    logo: t.l && !/^no_logo/.test(t.l) ? LOGHI + t.l : null,
+    logo: t.l ? LOGHI + t.l : null,
     colori: maglia(t)
   }));
 
