@@ -142,6 +142,99 @@
   attese.push(provaFoto($("foto"), [`../foto/${W}.jpg`, `../foto/${W}.png`].concat(ai.scena)));
   $("riquadro-foto").innerHTML = cartoon ? window.LaRosaCartoon.segnaletica(breve(P), d.giornata, sq[P], seme) : segnaletica(breve(P), d.giornata);
   attese.push(provaFoto($("riquadro-foto"), [`../foto/presidenti/${P}.jpg`, `../foto/presidenti/${P}.png`].concat(ai.ritratto)));
+  attese.push(figurine());
+
+  // ---------- Le figurine: i calciatori veri che hanno deciso la giornata ----------
+  // Per ogni sfida l'eroe della squadra che vince (col pari il migliore dei due), più il bidone del giorno.
+  // Le immagini sono i campioncini ufficiali di fantacalcio.it, passati da wsrv.nl che li rende stampabili.
+  function figurine() {
+    const fila = $("figurine-fila");
+    if (!fila || C.figurine === false) return Promise.resolve();
+    const dado = (n) => {
+      let h = (seme ^ Math.imul(n + 211, 0x9e3779b9)) >>> 0;
+      h = Math.imul(h ^ (h >>> 16), 0x45d9f3b); h = Math.imul(h ^ (h >>> 16), 0x45d9f3b); h ^= h >>> 16;
+      return (h >>> 0) / 4294967296;
+    };
+    const pesca = (arr, n) => arr[Math.floor(dado(n) * arr.length)];
+    const eroi = [], bidoni = [];
+    T.analisi.partite.forEach((p) => {
+      const det = p.det || p.dettagli || {};
+      const cand = [p.casa, p.ospite].filter((id) => det[id] && det[id].migliore).map((id) => Object.assign({ squadra: id }, det[id].migliore));
+      const eroe = p.W ? cand.find((g) => g.squadra === p.W) : cand.sort((a, b) => b.fv - a.fv)[0];
+      if (eroe) eroi.push(eroe);
+      [p.casa, p.ospite].forEach((id) => { if (det[id] && det[id].peggiore) bidoni.push(Object.assign({ squadra: id }, det[id].peggiore)); });
+    });
+    if (!eroi.length) return Promise.resolve();
+    eroi.sort((a, b) => b.fv - a.fv);
+    bidoni.sort((a, b) => a.fv - b.fv);
+    const carte = eroi.map((g, i) => Object.assign({ tipo: i === 0 ? "mvp" : "eroe" }, g));
+    if (bidoni[0]) carte.push(Object.assign({ tipo: "bidone" }, bidoni[0]));
+    const MOTTI = {
+      mvp: ["Figurina rarissima", "Santo subito", "Da incorniciare", "Valore inestimabile", "Introvabile in edicola", "Pallone d'oro di condominio"],
+      eroe: ["Ce l'ho!", "Da attaccare subito", "Il presidente ringrazia", "Gli paghino la cena", "Uomo partita", "Vale il pacchetto", "Merita la lucida", "Figurina dorata"],
+      bidone: ["Ce l'ho doppio", "Lo scambio con chiunque", "Figurina difettosa", "Vale un pacchetto di patatine", "Da regalare al cugino", "Rimborsatemi il pacchetto", "Spedire al mittente"]
+    };
+    const ETICHETTE = { mvp: "MVP", eroe: "Eroe", bidone: "Bidone" };
+    const titoli = ["Le figurine della giornata", "Ce l'ho, ce l'ho, mi manca", "L'album della giornata", "Le figurine che contano", "Attaccateli nell'album"];
+    $("figurine-titolo").textContent = pesca(titoli, 1);
+    const sigla = (n) => n.replace(/\s+[A-Z]\.(\s*[A-Z]\.)*$/, "").split(/\s+/).map((x) => x[0]).join("").slice(0, 2).toUpperCase();
+    const esa = (x) => /^#[0-9a-f]{6}$/i.test(x || "");
+    const chiaro = (h) => { const n = parseInt(h.slice(1), 16); return 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255) > 165; };
+    // motti senza doppioni: ognuno pescato una volta sola
+    const usati = new Set();
+    const motto = (tipo, n) => {
+      const liberi = MOTTI[tipo].filter((m) => !usati.has(m));
+      const m = pesca(liberi.length ? liberi : MOTTI[tipo], n);
+      usati.add(m);
+      return m;
+    };
+    fila.style.gridTemplateColumns = `repeat(${carte.length}, 1fr)`;
+    fila.innerHTML = carte.map((g, i) => {
+      const s = sq[g.squadra] || {};
+      const c = (s.colori || []).filter(esa);
+      const c1 = c[0] || "#3a4a5c", c2 = c[1] || c[0] || "#18222e";
+      // la fascia col nome della fantasquadra: colore scuro col testo bianco, o colore chiaro col testo nero
+      const fascia = chiaro(c1) && !chiaro(c2) ? c2 : c1;
+      const testoFascia = chiaro(fascia) ? "#161314" : "#ffffff";
+      const nota = g.nota ? ` · ${esc(g.nota)}` : "";
+      const piega = (-2.6 + dado(10 + i) * 5.2).toFixed(1);
+      return `<figure class="figurina ${g.tipo}" style="--c1:${c1};--c2:${c2};--fascia:${fascia};--testo-fascia:${testoFascia};--piega:${piega}deg">
+        <span class="figurina-bollo">${ETICHETTE[g.tipo]}</span>
+        <div class="figurina-quadro" data-i="${i}">
+          ${s.logo ? `<img class="figurina-stemma" src="${s.logo}" alt="">` : ""}
+          <span class="figurina-sigla">${esc(sigla(g.nome))}</span>
+        </div>
+        <figcaption>
+          <b class="figurina-nome">${esc(g.nome)}</b>
+          <span class="figurina-club">${esc(g.squadraA || "")}${nota}</span>
+          <span class="figurina-fanta">${esc(breve(g.squadra))}</span>
+        </figcaption>
+        <strong class="figurina-voto">${num(g.fv).replace(",0", "")}</strong>
+        <em class="figurina-motto">${esc(motto(g.tipo, 20 + i))}</em>
+      </figure>`;
+    }).join("");
+    $("figurine").hidden = false;
+    // Il campioncino scontornato davanti allo stemma; se non si carica restano stemma e iniziali
+    return Promise.all(carte.map((g, i) => {
+      if (!g.campioncino) return Promise.resolve();
+      const quadro = fila.querySelector(`.figurina-quadro[data-i="${i}"]`);
+      const nudo = g.campioncino.replace(/^https?:\/\//, "");
+      const fonti = [`https://wsrv.nl/?url=${encodeURIComponent(nudo)}&w=360&output=png`, g.campioncino];
+      return new Promise((fatto) => {
+        const tenta = (k) => {
+          if (k >= fonti.length) return fatto();
+          const img = new Image();
+          img.alt = g.nome;
+          img.className = "figurina-giocatore";
+          if (k === 0) img.crossOrigin = "anonymous";
+          img.onload = () => { quadro.appendChild(img); quadro.classList.add("con-foto"); fatto(); };
+          img.onerror = () => tenta(k + 1);
+          img.src = fonti[k];
+        };
+        tenta(0);
+      });
+    }));
+  }
 
   // Prova le foto una dopo l'altra; la prima che si carica copre il disegno. Se nessuna va, resta il disegno.
   function provaFoto(box, srcs) {
