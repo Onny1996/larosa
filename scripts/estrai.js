@@ -56,14 +56,15 @@ async function laRosaEstrai(opzioni) {
     const titolari = f.starts.map((s) => {
       const b = String(s.b || "").split(";").map(Number);
       const p = giocatori[s.pid] || {};
-      return { nome: p.name || "Sconosciuto", squadraA: p.tname || "", voto: s.scr, fv: s.cscr, gol: b[2] || 0, sv: s.scr === 56 || s.cscr === 100 };
+      return { id: String(s.pid), nome: p.name || "Sconosciuto", squadraA: p.tname || "",
+        campioncino: p.img ? `https://content.fantacalcio.it/web/campioncini/${p.lid || 21}/large/${p.img}.png?${p.vers || ""}` : undefined, voto: s.scr, fv: s.cscr, gol: b[2] || 0, sv: s.scr === 56 || s.cscr === 100 };
     });
     const conVoto = titolari.filter((x) => !x.sv).sort((a, b) => b.fv - a.fv);
     const nota = (x) => (x.gol >= 3 ? "tripletta" : x.gol === 2 ? "doppietta" : x.gol === 1 ? "in gol" : undefined);
     const top = conVoto[0], flop = conVoto[conVoto.length - 1];
     dettagli[String(f.tid)] = {
-      migliore: top && { nome: top.nome, fv: top.fv, nota: nota(top) },
-      peggiore: flop && { nome: flop.nome, fv: flop.fv },
+      migliore: top && { id: top.id, nome: top.nome, squadraA: top.squadraA, campioncino: top.campioncino, fv: top.fv, nota: nota(top) },
+      peggiore: flop && { id: flop.id, nome: flop.nome, squadraA: flop.squadraA, campioncino: flop.campioncino, fv: flop.fv },
       sv: titolari.filter((x) => x.sv).length,
       gol: titolari.reduce((n, x) => n + x.gol, 0),
       modulo: f.mdl ? f.mdl.split("").join("-") : undefined,
