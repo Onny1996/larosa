@@ -24,6 +24,17 @@
   const num = B.num;
   const sq = Object.fromEntries(d.squadre.map((s) => [s.id, s]));
   const breve = (id) => (sq[id] ? sq[id].breve || sq[id].nome : id);
+  // Logo della squadra (dal sito della lega), se c'è
+  // Stemma della squadra; chi non l'ha caricato riceve un tondo con il colore della maglia
+  const conLoghi = Object.values(sq).some((s) => s && s.logo);
+  const logo = (id) => {
+    const s = sq[id];
+    if (s && s.logo) return `<img class="logo" src="${s.logo}" alt="">`;
+    if (!conLoghi) return "";
+    if (window.LaRosaCartoon && window.LaRosaCartoon.stemma && s) return window.LaRosaCartoon.stemma(s);
+    const c = (s && s.colori && s.colori[0]) || "#888888";
+    return `<span class="logo vuoto" style="--anello:${/^#[0-9a-f]{3,8}$/i.test(c) ? c : "#888888"}"></span>`;
+  };
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
   // ---------- Testata ----------
@@ -84,18 +95,18 @@
   $("tab-giornata").textContent = `${d.giornata}ª giornata`;
   $("risultati").innerHTML = d.partite.map((p) => {
     const vc = p.gol[0] > p.gol[1], vo = p.gol[1] > p.gol[0];
-    return `<tr><td><span class="${vc ? "vince" : ""}">${esc(breve(p.casa))}</span> – <span class="${vo ? "vince" : ""}">${esc(breve(p.ospite))}</span><small>${num(p.pt[0])} · ${num(p.pt[1])}</small></td><td class="gol">${p.gol[0]}-${p.gol[1]}</td></tr>`;
+    return `<tr><td>${logo(p.casa)}<span class="${vc ? "vince" : ""}">${esc(breve(p.casa))}</span> – ${logo(p.ospite)}<span class="${vo ? "vince" : ""}">${esc(breve(p.ospite))}</span><small>${num(p.pt[0])} · ${num(p.pt[1])}</small></td><td class="gol">${p.gol[0]}-${p.gol[1]}</td></tr>`;
   }).join("");
   const prev = d.classificaPrecedente || [];
   $("classifica").innerHTML = (d.classifica || []).map((c, i) => {
     const prima = prev.indexOf(c.id);
     const mov = prima < 0 ? "" : prima > i ? '<span class="su">▲</span>' : prima < i ? '<span class="giu">▼</span>' : "";
-    return `<tr><td class="pos">${i + 1}</td><td class="mov">${mov}</td><td>${esc(sq[c.id] ? sq[c.id].nome : c.id)}</td><td class="pt">${c.pt}</td></tr>`;
+    return `<tr><td class="pos">${i + 1}</td><td class="mov">${mov}</td><td>${logo(c.id)}${esc(sq[c.id] ? sq[c.id].nome : c.id)}</td><td class="pt">${c.pt}</td></tr>`;
   }).join("");
   if (d.demo) { $("demo-bollo").hidden = false; $("sito").textContent += " · edizione demo, lega inventata"; }
   $("pagelle").style.gridTemplateColumns = `repeat(${Math.ceil(T.pagelle.length / 2)}, 1fr)`;
   $("pagelle").innerHTML = T.pagelle.map((x) =>
-    `<div class="pagella"><b>${esc(breve(x.id))}</b><strong class="${x.voto >= 7 ? "alto" : x.voto < 5.5 ? "basso" : ""}">${num(x.voto).replace(",0", "")}</strong><p>${esc(x.giudizio)}</p></div>`).join("");
+    `<div class="pagella"><b>${logo(x.id)}${esc(breve(x.id))}</b><strong class="${x.voto >= 7 ? "alto" : x.voto < 5.5 ? "basso" : ""}">${num(x.voto).replace(",0", "")}</strong><p>${esc(x.giudizio)}</p></div>`).join("");
 
   // ---------- Immagini: foto vere se ci sono, altrimenti illustrazioni ----------
   const W = T.vincente, P = T.perdente;
@@ -105,26 +116,99 @@
   if (cartoon) {
     document.body.classList.add("cartoon");
     // un pizzico di disordine da fumetto: titolo e testata inclinati ogni volta in modo diverso
-    const giro = (n) => ((seme >>> n) % 100) / 100;
+    // Un numero tra 0 e 1 per ogni "dado" n, ben mescolato anche con semi piccoli
+    const giro = (n) => {
+      let h = (seme ^ Math.imul(n + 1, 0x9e3779b9)) >>> 0;
+      h = Math.imul(h ^ (h >>> 16), 0x45d9f3b); h = Math.imul(h ^ (h >>> 16), 0x45d9f3b); h ^= h >>> 16;
+      return (h >>> 0) / 4294967296;
+    };
+    // tinta della carta e stampo della pagina, pescati dal seme
+    const dado = (n, k) => Math.floor(giro(n) * k);
+    const tinte = ["", "tinta-confetto", "tinta-pesca", "tinta-menta", "tinta-cielo", "tinta-vintage", "tinta-lampone"];
+    const classi = [tinte[dado(1, tinte.length)], ["", "testata-pieno", "testata-contorno"][dado(5, 3)]];
+    if (giro(7) < .5) classi.push("spec-promo");
+    if (giro(11) < .5) classi.push("spec-apertura");
+    if (giro(13) < .5) classi.push("spec-piede");
+    if (giro(15) < .3) classi.push("testata-sx");
+    if (giro(17) < .5) classi.push("fumetti-colore");
+    classi.filter(Boolean).forEach((c) => document.body.classList.add(c));
     $("titolo").style.transform = `rotate(${(-3.2 + giro(3) * 4).toFixed(1)}deg)`;
     $("testata").style.transform = `rotate(${(-2.4 + giro(9) * 2.6).toFixed(1)}deg)`;
   }
   $("foto").innerHTML = cartoon ? window.LaRosaCartoon.scena(partita, sq, d.giornata, seme) : stadio(partita);
   $("foto").setAttribute("aria-label", `Il tabellone: ${breve(partita.casa)} ${partita.gol[0]}, ${breve(partita.ospite)} ${partita.gol[1]}`);
-  provaFoto($("foto"), [`../foto/${W}.jpg`, `../foto/${W}.png`]);
+  const ai = vignettista(partita);
+  const attese = [];
+  attese.push(provaFoto($("foto"), [`../foto/${W}.jpg`, `../foto/${W}.png`].concat(ai.scena)));
   $("riquadro-foto").innerHTML = cartoon ? window.LaRosaCartoon.segnaletica(breve(P), d.giornata, sq[P], seme) : segnaletica(breve(P), d.giornata);
-  provaFoto($("riquadro-foto"), [`../foto/presidenti/${P}.jpg`, `../foto/presidenti/${P}.png`]);
+  attese.push(provaFoto($("riquadro-foto"), [`../foto/presidenti/${P}.jpg`, `../foto/presidenti/${P}.png`].concat(ai.ritratto)));
 
+  // Prova le foto una dopo l'altra; la prima che si carica copre il disegno. Se nessuna va, resta il disegno.
   function provaFoto(box, srcs) {
-    const tenta = (i) => {
-      if (i >= srcs.length) return;
-      const img = new Image();
-      img.alt = "";
-      img.onload = () => box.appendChild(img);
-      img.onerror = () => tenta(i + 1);
-      img.src = srcs[i];
+    return new Promise((fatto) => {
+      const tenta = (i) => {
+        if (i >= srcs.length) return fatto();
+        const img = new Image();
+        img.alt = "";
+        if (/^https?:/.test(srcs[i])) img.crossOrigin = "anonymous";
+        img.onload = () => { box.appendChild(img); box.classList.add("con-foto"); fatto(); };
+        img.onerror = () => tenta(i + 1);
+        img.src = srcs[i];
+      };
+      tenta(0);
+    });
+  }
+
+  // Il vignettista AI (Cloudflare Workers AI, gratuito): foto realistiche con le maglie della lega.
+  // Si spegne con "vignettista": false nella configurazione.
+  function vignettista(p) {
+    const base = C.vignettista === false ? "" : (C.vignettista || window.LA_ROSA_VIGNETTISTA || "https://vignettista.del555.workers.dev/");
+    if (!base) return { scena: [], ritratto: [] };
+    const caso = (n, k) => {
+      let h = (seme ^ Math.imul(n + 101, 0x9e3779b9)) >>> 0;
+      h = Math.imul(h ^ (h >>> 16), 0x45d9f3b); h ^= h >>> 15;
+      return (h >>> 0) % k;
     };
-    tenta(0);
+    const COLORI = [["#ffffff", "white"], ["#111111", "black"], ["#333333", "charcoal grey"], ["#9e9e9e", "grey"],
+      ["#e3242b", "bright red"], ["#9b1b1b", "dark red"], ["#5c0909", "maroon"], ["#ffd23f", "yellow"], ["#d4a017", "gold"],
+      ["#1b1464", "navy blue"], ["#0a23fb", "royal blue"], ["#3fa9f5", "sky blue"], ["#662d91", "purple"],
+      ["#fd28fc", "magenta"], ["#ffdbdb", "light pink"], ["#1e9e4a", "green"], ["#ff7f00", "orange"]];
+    const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+    const nome = (h) => {
+      const a = rgb(h);
+      let meglio = COLORI[0], dist = Infinity;
+      for (const c of COLORI) { const b = rgb(c[0]); const dd = (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2; if (dd < dist) { dist = dd; meglio = c; } }
+      return meglio[1];
+    };
+    const maglia = (id) => {
+      const c = ((sq[id] && sq[id].colori) || []).filter((x) => /^#[0-9a-f]{6}$/i.test(x));
+      if (!c.length) return "a plain soccer jersey";
+      const a = nome(c[0]), b = c[1] ? nome(c[1]) : "";
+      return b && b !== a ? `a ${a} soccer jersey with ${b} sleeves and trim` : `a plain ${a} soccer jersey`;
+    };
+    const mW = maglia(W), mP = maglia(P);
+    const foto = " Photorealistic professional sports photography, telephoto lens, dramatic stadium floodlights, shallow depth of field, ultra detailed, the players fill the lower two thirds of the frame, empty dark sky at the top, no text, no letters, no numbers, no brand logos, no watermark.";
+    const scene = p && p.pari ? [
+      `Two exhausted soccer players, one wearing ${mW} and one wearing ${mP}, shake hands at the final whistle in heavy rain, steam rising from their bodies.`,
+      `Two soccer players, one wearing ${mW} and one wearing ${mP}, argue forehead to forehead while the referee steps in between them.`,
+      `Two soccer players, one wearing ${mW} and one wearing ${mP}, sit back to back on the grass, exhausted and disappointed, after a draw.`
+    ] : [
+      `Serie A stadium at night. In the foreground a soccer player wearing ${mW} screams with joy celebrating a goal, fists clenched; behind him a player wearing ${mP} kneels on the pitch with his hands on his head, devastated.`,
+      `Football players wearing ${mW} jump in a group hug celebrating a victory, while a lonely player wearing ${mP} walks away with his head down.`,
+      `A soccer player wearing ${mW} slides on his knees across the wet grass celebrating towards the crowd, rain and confetti; in the background a goalkeeper wearing ${mP} lies face down in the net.`,
+      `Low angle shot: a soccer player wearing ${mW} raises both arms to the cheering crowd, one foot on the ball, while a defeated opponent wearing ${mP} sits on the grass staring at the ground.`
+    ];
+    const ritratti = [
+      `Photorealistic portrait of a dejected middle-aged soccer fan wearing ${mP}, sitting alone in an empty stadium stand with his head in his hands.`,
+      `Photorealistic photo of a middle-aged man wearing ${mP} on a sofa, staring at the TV in disbelief, remote control in hand, dim living room.`,
+      `Photorealistic photo of a soaked soccer fan wearing ${mP} standing in the rain outside a stadium, staring blankly.`
+    ];
+    const s = (seme % 1000000) || 1;
+    const url = (prompt, k) => `${base}?s=${s + k}&p=${encodeURIComponent(prompt)}`;
+    return {
+      scena: [url(scene[caso(1, scene.length)] + foto, 0)],
+      ritratto: [url(ritratti[caso(2, ritratti.length)] + " Cinematic, shallow depth of field, no text, no brand logos, no watermark.", 1)]
+    };
   }
 
   function stadio(p) {
@@ -225,5 +309,7 @@
     document.body.dataset.altezza = String(Math.ceil(document.documentElement.scrollHeight));
     document.body.dataset.pronto = "1";
   }
-  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(impagina);
+  // Si impagina quando i font e le foto sono pronti (le foto AI hanno al massimo 25 secondi)
+  const foto = Promise.race([Promise.all(attese), new Promise((ok) => setTimeout(ok, 25000))]);
+  Promise.all([document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve(), foto]).then(impagina);
 })();

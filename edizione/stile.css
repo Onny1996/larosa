@@ -8,6 +8,10 @@
   --blu: #1d4e9e;
   --notte: #10233a;
   --bianco: #fffdfa;
+  --spot1: #ffd23f;
+  --spot2: #3fb4ea;
+  --lavagna: #0d0d0d;
+  --titolo: #ffd23f;
   --serif: "Source Serif 4", Georgia, serif;
   --cond: "Barlow Condensed", "Arial Narrow", sans-serif;
   --display: "Anton", "Arial Narrow", sans-serif;
@@ -98,7 +102,7 @@ body { width: 1080px; margin: 0 auto; background: var(--carta); color: var(--inc
 .sveglia-testo p + p { text-indent: 1.2em; }
 .sveglia-testo p:first-child::first-letter { float: left; font-size: 64px; line-height: .82; padding: 4px 6px 0 0; color: var(--magenta); font-weight: 400; }
 
-.tabellone { background: #0d0d0d; color: var(--bianco); padding: 16px 18px 14px; align-self: start; }
+.tabellone { background: var(--lavagna); color: var(--bianco); padding: 16px 18px 14px; align-self: start; }
 .tabellone h3 { font-family: var(--display); font-weight: 400; font-size: 30px; line-height: 1; text-transform: uppercase; color: var(--giallo); letter-spacing: .01em; border-bottom: 2px solid var(--giallo); padding-bottom: 4px; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: baseline; }
 .tabellone h3 span { font-family: var(--cond); font-weight: 700; font-size: 17px; color: #f2b9cf; }
 .tabellone table { width: 100%; border-collapse: collapse; font-family: var(--cond); font-variant-numeric: tabular-nums; }
@@ -133,10 +137,10 @@ body { width: 1080px; margin: 0 auto; background: var(--carta); color: var(--inc
 .cartoon .testata { font-family: var(--sfx); letter-spacing: .02em; color: var(--inchiostro); text-shadow: 7px 7px 0 var(--magenta); transform: rotate(-1.5deg); }
 .cartoon .motto { font-family: var(--fumetto); font-weight: 700; }
 .cartoon .sponsor { border: 4px solid var(--inchiostro); box-shadow: 5px 5px 0 var(--inchiostro); }
-.cartoon .sponsor-sx { transform: rotate(-2deg); background: #ffd23f; color: var(--inchiostro); }
+.cartoon .sponsor-sx { transform: rotate(-2deg); background: var(--spot1); color: var(--inchiostro); }
 .cartoon .sponsor-sx b { color: var(--inchiostro); font-family: var(--sfx); letter-spacing: .03em; }
 .cartoon .sponsor-sx span { color: var(--inchiostro); font-family: var(--fumetto); font-weight: 700; }
-.cartoon .sponsor-dx { transform: rotate(2deg); background: #3fb4ea; color: var(--inchiostro); }
+.cartoon .sponsor-dx { transform: rotate(2deg); background: var(--spot2); color: var(--inchiostro); }
 .cartoon .sponsor-dx b { font-family: var(--sfx); letter-spacing: .03em; color: var(--bianco); -webkit-text-stroke: 1.5px var(--inchiostro); }
 .cartoon .sponsor-dx span { color: var(--inchiostro); font-family: var(--fumetto); font-weight: 700; }
 .cartoon .promo-flop { border: 4px solid var(--inchiostro); box-shadow: 5px 5px 0 var(--inchiostro); }
@@ -145,7 +149,7 @@ body { width: 1080px; margin: 0 auto; background: var(--carta); color: var(--inc
 .cartoon .apertura { height: 1040px; border: 6px solid var(--inchiostro); box-shadow: 8px 8px 0 var(--inchiostro); background: #3fb4ea; }
 .cartoon .foto::after { display: none; }
 .cartoon .occhiello { font-family: var(--sfx); font-weight: 400; letter-spacing: .03em; font-size: 40px; color: var(--bianco); -webkit-text-stroke: 2px var(--inchiostro); paint-order: stroke fill; text-shadow: 3px 3px 0 var(--inchiostro); }
-.cartoon .titolo { color: #ffd23f; -webkit-text-stroke: 6px var(--inchiostro); paint-order: stroke fill; text-shadow: 10px 10px 0 var(--inchiostro); transform: rotate(-2deg); margin: 10px 0 18px; }
+.cartoon .titolo { color: var(--titolo); -webkit-text-stroke: 6px var(--inchiostro); paint-order: stroke fill; text-shadow: 10px 10px 0 var(--inchiostro); transform: rotate(-2deg); margin: 10px 0 18px; }
 .cartoon .sommario { font-family: var(--fumetto); font-weight: 700; font-size: 24px; line-height: 1.5; letter-spacing: -.01em; }
 .cartoon .sommario span { outline: none; border: 3px solid var(--inchiostro); border-radius: 14px; padding: 3px 14px 5px; box-shadow: 4px 4px 0 var(--inchiostro); }
 .cartoon .apertura-basso { top: 772px; }
@@ -172,3 +176,43 @@ body { width: 1080px; margin: 0 auto; background: var(--carta); color: var(--inc
 .cartoon .tabellone { border: 4px solid var(--inchiostro); box-shadow: 8px 8px 0 var(--magenta); transform: rotate(.6deg); }
 .cartoon .tabellone h3 { font-family: var(--sfx); letter-spacing: .04em; }
 .cartoon .risultati .gol { font-family: var(--sfx); }
+/* =========================================================
+   VARIANTI CASUALI — ogni edizione pesca una tinta e uno stampo
+   (le classi le mette pagina.js in base al seme dell'edizione)
+   ========================================================= */
+/* Tinte: carta, accento, colori degli spot, lavagna del tabellone */
+.tinta-confetto { --carta: #ffd3e4; --carta-scura: #f5bcd2; --magenta: #c0136a; --spot1: #8de8c9; --spot2: #ff9f43; --lavagna: #2a1440; --titolo: #fff27a; --giallo: #fff27a; }
+.tinta-pesca    { --carta: #ffdcc8; --carta-scura: #f6c7ad; --magenta: #c43c0c; --spot1: #ffe066; --spot2: #74c0fc; --lavagna: #1b2a41; --titolo: #ffe066; --giallo: #ffe066; }
+.tinta-menta    { --carta: #d6f1e2; --carta-scura: #bfe6d0; --magenta: #0b7046; --spot1: #ffd23f; --spot2: #ff8fab; --lavagna: #0f2e25; --titolo: #ffd23f; --giallo: #ffd23f; }
+.tinta-cielo    { --carta: #d8e9fb; --carta-scura: #c1daf5; --magenta: #1b49a8; --spot1: #ffd23f; --spot2: #ff6b8b; --lavagna: #0d1b3d; --titolo: #ffd23f; --giallo: #ffd23f; }
+.tinta-vintage  { --carta: #efe2c6; --carta-scura: #e3d2b0; --magenta: #a8261d; --spot1: #f2c14e; --spot2: #6fa8a0; --lavagna: #2b2118; --titolo: #f2c14e; --giallo: #f2c14e; }
+.tinta-lampone  { --carta: #f7cfd8; --carta-scura: #edb7c3; --magenta: #8f1238; --spot1: #c3f56b; --spot2: #b197fc; --lavagna: #1d0f1a; --titolo: #c3f56b; --giallo: #c3f56b; }
+
+/* Stampi: pezzi della pagina scambiati di posto */
+.spec-promo .promo { grid-template-columns: 168px 112px 1fr 168px; }
+.spec-promo .promo-flop { order: -1; transform: rotate(-2.5deg); }
+.spec-promo .sponsor-sx { order: -2; }
+.spec-apertura .apertura-basso { grid-template-columns: 300px 1fr 272px; }
+.spec-apertura .riquadro { order: 3; }
+.spec-apertura .didascalia { order: 1; }
+.spec-apertura .commento { order: 2; }
+.spec-piede .piede { grid-template-columns: 392px 1fr; }
+.spec-piede .tabellone { order: -1; }
+.cartoon.spec-piede .tabellone { transform: rotate(-.6deg); box-shadow: -8px 8px 0 var(--magenta); }
+
+/* Testata: allineamento e tre modi di disegnarla */
+.testata-sx .testata { text-align: left; }
+.testata-sx .testata-coda { text-align: left; margin-left: .4em; }
+.testata-sx .motto { text-align: right; }
+.logo.vuoto { display: inline-block; box-shadow: inset 0 0 0 3px var(--anello, #888); background: #ffffff; }
+.cartoon.testata-pieno .testata { color: var(--magenta); text-shadow: 7px 7px 0 var(--inchiostro); }
+.cartoon.testata-contorno .testata { color: var(--carta); -webkit-text-stroke: 5px var(--inchiostro); paint-order: stroke fill; text-shadow: 8px 8px 0 var(--magenta); }
+
+/* Fumetti del sommario: bianchi oppure colorati */
+.cartoon.fumetti-colore .sommario span { background: var(--spot1); }
+.cartoon.fumetti-colore .pungiglione { background: var(--spot1); }
+/* Loghi delle squadre (presi dal sito della lega) */
+.logo { display: inline-block; width: 1.15em; height: 1.15em; object-fit: contain; vertical-align: -.2em; margin-right: .28em; border-radius: 50%; background: #ffffff; }
+.risultati .logo { width: 22px; height: 22px; vertical-align: -5px; }
+.classifica .logo { width: 22px; height: 22px; vertical-align: -5px; }
+.pagella b .logo { width: 18px; height: 18px; vertical-align: -4px; }

@@ -41,7 +41,14 @@ async function laRosaEstrai(opzioni) {
     if (s === s.toUpperCase()) s = s.toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase());
     return s;
   };
-  const squadre = squadreRaw.map((t) => ({ id: String(t.id), nome: t.n, breve: breve(t.n), presidente: t.nu }));
+  // Logo e colori della maglia, come li mostra il sito (le squadre senza logo usano no_logoNN.png)
+  const LOGHI = "https://d2lhpso9w1g8dk.cloudfront.net/web/risorse/squadra_2026/";
+  const maglia = (t) => { try { return (typeof t.mm === "string" ? JSON.parse(t.mm) : t.mm || {}).colori || []; } catch (e) { return []; } };
+  const squadre = squadreRaw.map((t) => ({
+    id: String(t.id), nome: t.n, breve: breve(t.n), presidente: t.nu,
+    logo: t.l && !/^no_logo/.test(t.l) ? LOGHI + t.l : null,
+    colori: maglia(t)
+  }));
 
   // Dettagli per squadra dalla formazione: voto (scr, 56 = senza voto) e fantavoto (cscr, 100 = s.v.)
   const dettagli = {};
