@@ -124,8 +124,14 @@
     };
     // tinta della carta e stampo della pagina, pescati dal seme
     const dado = (n, k) => Math.floor(giro(n) * k);
-    const tinte = ["", "tinta-confetto", "tinta-pesca", "tinta-menta", "tinta-cielo", "tinta-vintage", "tinta-lampone"];
-    const classi = [tinte[dado(1, tinte.length)], ["", "testata-pieno", "testata-contorno"][dado(5, 3)]];
+    const tinte = ["", "tinta-confetto", "tinta-pesca", "tinta-menta", "tinta-cielo", "tinta-vintage", "tinta-lampone", "tinta-limone", "tinta-lavanda", "tinta-arancia", "tinta-acqua", "tinta-ghiaccio"];
+    const classi = [tinte[dado(1, tinte.length)], ["", "testata-pieno", "testata-contorno", "testata-fascia"][dado(5, 4)]];
+    // altri dadi grafici: carattere del titolo, forma dei fumetti, cornice della foto, carta, colori della foto
+    classi.push(["", "titolo-sfx", "titolo-slab", "titolo-fascia", "titolo-ombra-colore"][dado(21, 5)]);
+    classi.push(["", "fumetti-tondi", "fumetti-nastro", "fumetti-storti"][dado(23, 4)]);
+    classi.push(["", "cornice-polaroid", "cornice-tonda", "cornice-colore"][dado(25, 4)]);
+    classi.push(["", "carta-retino", "carta-righe", "carta-quadretti"][dado(27, 4)]);
+    classi.push(["", "foto-pop", "foto-calda", "foto-fredda"][dado(29, 4)]);
     if (giro(7) < .5) classi.push("spec-promo");
     if (giro(11) < .5) classi.push("spec-apertura");
     if (giro(13) < .5) classi.push("spec-piede");
@@ -169,71 +175,132 @@
     bidoni.sort((a, b) => a.fv - b.fv);
     const carte = eroi.map((g, i) => Object.assign({ tipo: i === 0 ? "mvp" : "eroe" }, g));
     if (bidoni[0]) carte.push(Object.assign({ tipo: "bidone" }, bidoni[0]));
-    const MOTTI = {
-      mvp: ["Figurina rarissima", "Santo subito", "Da incorniciare", "Valore inestimabile", "Introvabile in edicola", "Pallone d'oro di condominio"],
-      eroe: ["Ce l'ho!", "Da attaccare subito", "Il presidente ringrazia", "Gli paghino la cena", "Uomo partita", "Vale il pacchetto", "Merita la lucida", "Figurina dorata"],
-      bidone: ["Ce l'ho doppio", "Lo scambio con chiunque", "Figurina difettosa", "Vale un pacchetto di patatine", "Da regalare al cugino", "Rimborsatemi il pacchetto", "Spedire al mittente"]
-    };
-    const ETICHETTE = { mvp: "MVP", eroe: "Eroe", bidone: "Bidone" };
-    const titoli = ["Le figurine della giornata", "Ce l'ho, ce l'ho, mi manca", "L'album della giornata", "Le figurine che contano", "Attaccateli nell'album"];
-    $("figurine-titolo").textContent = pesca(titoli, 1);
-    const sigla = (n) => n.replace(/\s+[A-Z]\.(\s*[A-Z]\.)*$/, "").split(/\s+/).map((x) => x[0]).join("").slice(0, 2).toUpperCase();
     const esa = (x) => /^#[0-9a-f]{6}$/i.test(x || "");
     const chiaro = (h) => { const n = parseInt(h.slice(1), 16); return 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255) > 165; };
-    // motti senza doppioni: ognuno pescato una volta sola
-    const usati = new Set();
-    const motto = (tipo, n) => {
-      const liberi = MOTTI[tipo].filter((m) => !usati.has(m));
-      const m = pesca(liberi.length ? liberi : MOTTI[tipo], n);
-      usati.add(m);
-      return m;
-    };
-    fila.style.gridTemplateColumns = `repeat(${carte.length}, 1fr)`;
-    fila.innerHTML = carte.map((g, i) => {
+    carte.forEach((g) => {
       const s = sq[g.squadra] || {};
       const c = (s.colori || []).filter(esa);
-      const c1 = c[0] || "#3a4a5c", c2 = c[1] || c[0] || "#18222e";
+      g.c1 = c[0] || "#3a4a5c"; g.c2 = c[1] || c[0] || "#18222e";
       // la fascia col nome della fantasquadra: colore scuro col testo bianco, o colore chiaro col testo nero
-      const fascia = chiaro(c1) && !chiaro(c2) ? c2 : c1;
-      const testoFascia = chiaro(fascia) ? "#161314" : "#ffffff";
-      const nota = g.nota ? ` · ${esc(g.nota)}` : "";
-      const piega = (-2.6 + dado(10 + i) * 5.2).toFixed(1);
-      return `<figure class="figurina ${g.tipo}" style="--c1:${c1};--c2:${c2};--fascia:${fascia};--testo-fascia:${testoFascia};--piega:${piega}deg">
-        <span class="figurina-bollo">${ETICHETTE[g.tipo]}</span>
-        <div class="figurina-quadro" data-i="${i}">
-          ${s.logo ? `<img class="figurina-stemma" src="${s.logo}" alt="">` : ""}
-          <span class="figurina-sigla">${esc(sigla(g.nome))}</span>
-        </div>
-        <figcaption>
-          <b class="figurina-nome">${esc(g.nome)}</b>
-          <span class="figurina-club">${esc(g.squadraA || "")}${nota}</span>
-          <span class="figurina-fanta">${esc(breve(g.squadra))}</span>
-        </figcaption>
-        <strong class="figurina-voto">${num(g.fv).replace(",0", "")}</strong>
-        <em class="figurina-motto">${esc(motto(g.tipo, 20 + i))}</em>
-      </figure>`;
-    }).join("");
-    $("figurine").hidden = false;
-    // Il campioncino scontornato davanti allo stemma; se non si carica restano stemma e iniziali
-    return Promise.all(carte.map((g, i) => {
-      if (!g.campioncino) return Promise.resolve();
-      const quadro = fila.querySelector(`.figurina-quadro[data-i="${i}"]`);
-      const nudo = g.campioncino.replace(/^https?:\/\//, "");
-      const fonti = [`https://wsrv.nl/?url=${encodeURIComponent(nudo)}&w=360&output=png`, g.campioncino];
-      return new Promise((fatto) => {
-        const tenta = (k) => {
-          if (k >= fonti.length) return fatto();
-          const img = new Image();
-          img.alt = g.nome;
-          img.className = "figurina-giocatore";
-          if (k === 0) img.crossOrigin = "anonymous";
-          img.onload = () => { quadro.appendChild(img); quadro.classList.add("con-foto"); fatto(); };
-          img.onerror = () => tenta(k + 1);
-          img.src = fonti[k];
-        };
-        tenta(0);
-      });
-    }));
+      g.fascia = chiaro(g.c1) && !chiaro(g.c2) ? g.c2 : g.c1;
+      g.testoFascia = chiaro(g.fascia) ? "#161314" : "#ffffff";
+      g.logo = s.logo || "";
+      g.sigla = g.nome.replace(/\s+[A-Z]\.(\s*[A-Z]\.)*$/, "").split(/\s+/).map((x) => x[0]).join("").slice(0, 2).toUpperCase();
+      g.orig = g.campioncino || "";
+      g.src = g.campioncino ? `https://wsrv.nl/?url=${encodeURIComponent(g.campioncino.replace(/^https?:\/\//, ""))}&w=360&output=png` : "";
+    });
+    if (!window.LaRosaScenette) return Promise.resolve();
+    const scena = window.LaRosaScenette.disegna({ carte, esc, num, breve, dado, scena: new URLSearchParams(location.search).get("scena") || C.scena });
+    $("figurine-titolo").textContent = scena.titolo;
+    fila.innerHTML = scena.html;
+    const sez = $("figurine");
+    sez.hidden = false;
+    sez.dataset.scena = scena.tipo;
+    // anche il posto in pagina cambia: sotto l'apertura, dopo il pungiglione o in fondo
+    const posto = dado(3);
+    const pung = document.querySelector(".pungiglione"), piede = document.querySelector(".piede");
+    if (posto < 0.25 && pung) pung.after(sez);
+    else if (posto < 0.45 && piede) piede.after(sez);
+    // le caricature: prima da wsrv.nl (stampabili), poi dall'originale; se nessuna va, restano le iniziali
+    const imgs = Array.prototype.slice.call(fila.querySelectorAll("img.sc-img"));
+    return Promise.all(imgs.map((img) => new Promise((fatto) => {
+      const quadro = img.closest(".figurina-quadro");
+      if (!img.getAttribute("src")) img.removeAttribute("src");
+      const ok = () => {
+        // la maglia del club diventa quella della fantasquadra (solo sulla caricatura, mai su foto vere)
+        if (!img.dataset.vestito && img.crossOrigin === "anonymous" && C.maglie !== false) {
+          img.dataset.vestito = "1";
+          const u = vesti(img, img.dataset.colore, img.dataset.c2);
+          if (u) { img.src = u; return; }
+        }
+        if (quadro) quadro.classList.add("con-foto");
+        fatto();
+      };
+      const ko = () => {
+        if (img.dataset.orig && !img.dataset.tentato) { img.dataset.tentato = "1"; img.removeAttribute("crossorigin"); img.src = img.dataset.orig; return; }
+        if (quadro) img.remove();
+        else { const s = document.createElement("span"); s.className = "sc-sigla"; s.style.background = img.dataset.colore; s.textContent = img.dataset.sigla; img.replaceWith(s); }
+        fatto();
+      };
+      if (img.complete && img.naturalWidth) return ok();
+      if (!img.getAttribute("src")) return ko();
+      img.addEventListener("load", ok);
+      img.addEventListener("error", ko);
+    })));
+  }
+  // Ricolora la maglia di una caricatura: trova il colore dominante sul busto (escludendo la pelle)
+  // e lo sostituisce col primo colore della fantasquadra, il secondo colore del kit col secondo.
+  function vesti(img, c1, c2) {
+    try {
+      const W = img.naturalWidth, H = img.naturalHeight;
+      if (!W || !/^#[0-9a-f]{6}$/i.test(c1 || "")) return null;
+      const cv = document.createElement("canvas");
+      cv.width = W; cv.height = H;
+      const cx = cv.getContext("2d");
+      cx.drawImage(img, 0, 0);
+      const dati = cx.getImageData(0, 0, W, H), p = dati.data;
+      const hsl = (r, g, b) => {
+        r /= 255; g /= 255; b /= 255;
+        const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, dd = mx - mn;
+        if (!dd) return [0, 0, l];
+        const s = dd / (1 - Math.abs(2 * l - 1));
+        let h = mx === r ? ((g - b) / dd) % 6 : mx === g ? (b - r) / dd + 2 : (r - g) / dd + 4;
+        return [(h * 60 + 360) % 360, s, l];
+      };
+      const rgb = (h, s, l) => {
+        const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs(((h / 60) % 2) - 1)), m = l - c / 2;
+        const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+        return [(r + m) * 255, (g + m) * 255, (b + m) * 255];
+      };
+      const esa = (h) => { const n = parseInt(h.slice(1), 16); return hsl(n >> 16, (n >> 8) & 255, n & 255); };
+      const pelle = (h, s, l) => h >= 4 && h <= 52 && l > 0.22 && s > 0.1 && s < 0.92;
+      const classe = (h, s, l) => {
+        if (l < 0.07) return null;                      // contorni del disegno
+        if (s < 0.17) return l > 0.72 ? "b" : l < 0.3 ? "n" : null;
+        if (l < 0.2) return "n";
+        if (pelle(h, s, l)) return null;
+        return "h" + (Math.round(h / 20) % 18);
+      };
+      const dist = (a, b) => { const x = Math.abs(a - b) % 360; return x > 180 ? 360 - x : x; };
+      // 1) cosa indossa: conta i colori nel busto
+      const conta = {}, somma = {};
+      let tot = 0;
+      for (let y = Math.floor(H * 0.6); y < H * 0.78; y += 2) for (let x = Math.floor(W * 0.3); x < W * 0.7; x += 2) {
+        const i = (y * W + x) * 4;
+        if (p[i + 3] < 200) continue;
+        tot++;
+        const [h, s, l] = hsl(p[i], p[i + 1], p[i + 2]);
+        const k = classe(h, s, l);
+        if (k) { conta[k] = (conta[k] || 0) + 1; somma[k] = (somma[k] || 0) + l; }
+      }
+      const ord = Object.keys(conta).sort((a, b) => conta[b] - conta[a]);
+      if (!ord.length || conta[ord[0]] < tot * 0.2) return null;
+      const scelte = [{ k: ord[0], c: esa(c1) }];
+      if (ord[1] && conta[ord[1]] > tot * 0.12 && /^#[0-9a-f]{6}$/i.test(c2 || "")) scelte.push({ k: ord[1], c: esa(c2) });
+      scelte.forEach((x) => { x.l = somma[x.k] / conta[x.k]; x.h = x.k[0] === "h" ? Number(x.k.slice(1)) * 20 : null; });
+      const tocca = (x, h, s, l) => {
+        if (x.k === "b") return s < 0.17 && l > 0.7;
+        if (x.k === "n") return l >= 0.07 && (l < 0.2 || (s < 0.17 && l < 0.3));
+        return s >= 0.17 && l >= 0.2 && !pelle(h, s, l) && dist(h, x.h) <= 24;
+      };
+      // 2) ridipinge dal collo in giù, tenendo le ombre del disegno
+      let cambiati = 0;
+      for (let y = Math.floor(H * 0.55); y < H * 0.93; y++) for (let x = 0; x < W; x++) {
+        const i = (y * W + x) * 4;
+        if (p[i + 3] < 30) continue;
+        const [h, s, l] = hsl(p[i], p[i + 1], p[i + 2]);
+        const sc = scelte.find((z) => tocca(z, h, s, l));
+        if (!sc) continue;
+        const [th, ts, tl] = sc.c;
+        const nl = Math.min(0.95, Math.max(0.05, tl + (l - sc.l) * 0.85));
+        const [r, g, b] = rgb(th, ts, nl);
+        p[i] = r; p[i + 1] = g; p[i + 2] = b;
+        cambiati++;
+      }
+      if (cambiati < 200) return null;
+      cx.putImageData(dati, 0, 0);
+      return cv.toDataURL("image/png");
+    } catch (e) { return null; }
   }
 
   // Prova le foto una dopo l'altra; la prima che si carica copre il disegno. Se nessuna va, resta il disegno.
