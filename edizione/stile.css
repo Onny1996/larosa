@@ -87,6 +87,38 @@ body { width: 1080px; margin: 0 auto; background: var(--carta); color: var(--inc
 .spalla b { display: block; font-family: var(--display); font-weight: 400; color: var(--giallo); font-size: 36px; line-height: 1; text-transform: uppercase; letter-spacing: .005em; }
 
 /* ---------- Pungiglione ---------- */
+/* ---------- Le figurine: i calciatori veri della giornata ---------- */
+.figurine { margin: 22px 0 6px; }
+.figurine-testa { text-align: center; margin-bottom: 14px; position: relative; }
+.figurine-testa::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1.5px solid var(--inchiostro); }
+.figurine-testa span { position: relative; background: var(--carta); padding: 0 16px; font-family: var(--slab); font-weight: 400; font-size: 26px; letter-spacing: .01em; color: var(--magenta); text-transform: uppercase; }
+.figurine-fila { display: grid; gap: 14px; align-items: start; }
+.figurina { position: relative; background: var(--bianco); padding: 7px 7px 9px; border-radius: 6px; box-shadow: 0 1px 0 rgba(0, 0, 0, .12), 0 8px 16px rgba(60, 20, 30, .22); transform: rotate(var(--piega, 0deg)); text-align: center; }
+.figurina-quadro { position: relative; height: 196px; border-radius: 3px; overflow: hidden; background: radial-gradient(120% 90% at 50% 18%, var(--c1) 40%, var(--c2) 100%); background: radial-gradient(120% 90% at 50% 18%, color-mix(in srgb, var(--c1) 70%, #fff) 0%, var(--c1) 46%, var(--c2) 100%); }
+.figurina-quadro::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(115deg, rgba(255, 255, 255, .09) 0 12px, rgba(255, 255, 255, 0) 12px 26px); }
+.figurina-stemma { position: absolute; width: 132px; height: 132px; left: 50%; top: 14px; transform: translateX(-50%); object-fit: contain; opacity: .38; filter: saturate(.9); }
+.figurina-sigla { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--display); font-size: 74px; color: rgba(255, 255, 255, .85); text-shadow: 0 3px 0 rgba(0, 0, 0, .25); }
+.figurina-quadro.con-foto .figurina-sigla { display: none; }
+.figurina-giocatore { position: absolute; left: 50%; bottom: -6px; width: 112%; height: auto; transform: translateX(-50%); filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .35)); }
+.figurina figcaption { padding: 7px 2px 0; }
+.figurina-nome { display: block; font-family: var(--cond); font-weight: 800; font-size: 24px; line-height: 1; text-transform: uppercase; letter-spacing: .005em; color: var(--inchiostro); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.figurina-club { display: block; font-family: var(--serif); font-style: italic; font-size: 14px; line-height: 1.2; color: #55484b; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.figurina-fanta { display: block; margin: 6px -7px 0; padding: 4px 6px 5px; background: var(--fascia, var(--c1)); color: var(--testo-fascia, #fff); font-family: var(--cond); font-weight: 700; font-size: 15px; line-height: 1; text-transform: uppercase; letter-spacing: .03em; outline: 1px solid rgba(0, 0, 0, .14); outline-offset: -1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: inset 0 -3px 0 var(--c2); }
+.figurina-voto { position: absolute; z-index: 4; right: -8px; top: 150px; min-width: 56px; height: 56px; padding: 0 6px; border-radius: 28px; display: grid; place-items: center; background: var(--giallo); color: var(--inchiostro); font-family: var(--display); font-weight: 400; font-size: 30px; line-height: 1; border: 3px solid var(--bianco); box-shadow: 0 3px 8px rgba(0, 0, 0, .3); }
+.figurina-bollo { position: absolute; z-index: 2; left: -6px; top: 14px; padding: 3px 10px 4px; background: var(--magenta); color: #fff; font-family: var(--cond); font-weight: 800; font-size: 15px; letter-spacing: .06em; text-transform: uppercase; box-shadow: 0 2px 5px rgba(0, 0, 0, .3); }
+.figurina-motto { display: block; margin-top: 7px; font-family: var(--serif); font-weight: 700; font-style: italic; font-size: 15px; line-height: 1.15; color: var(--magenta); text-wrap: balance; }
+.figurina.mvp { outline: 3px solid var(--giallo); outline-offset: -3px; }
+.figurina.mvp .figurina-bollo { background: var(--giallo); color: var(--inchiostro); }
+.figurina.bidone .figurina-quadro { background: radial-gradient(120% 90% at 50% 18%, #c9c4c2 0%, #8d8684 50%, #4f4947 100%); }
+.figurina.bidone .figurina-giocatore, .figurina.bidone .figurina-stemma { filter: grayscale(.9) contrast(1.05) drop-shadow(0 4px 6px rgba(0, 0, 0, .35)); }
+.figurina.bidone .figurina-voto { background: var(--inchiostro); color: var(--bianco); }
+.figurina.bidone .figurina-bollo { background: var(--inchiostro); }
+.figurina.bidone .figurina-quadro::after { content: "SCARTO"; position: absolute; z-index: 3; left: 44%; top: 74%; transform: translate(-50%, -50%) rotate(-14deg); padding: 1px 10px; border: 3px solid #d1173b; color: #d1173b; font-family: var(--slab); font-size: 24px; letter-spacing: .04em; border-radius: 6px; background: rgba(255, 255, 255, .55); }
+.cartoon .figurina { border: 4px solid var(--inchiostro); border-radius: 14px; box-shadow: 5px 5px 0 var(--inchiostro); }
+.cartoon .figurina-quadro { border: 3px solid var(--inchiostro); border-radius: 9px; }
+.cartoon .figurina-testa span { font-family: var(--sfx); font-size: 34px; letter-spacing: .03em; color: var(--inchiostro); }
+.cartoon .figurina-motto { font-family: var(--fumetto); font-style: normal; }
+
 .pungiglione { margin: 14px 64px 0; padding: 6px 0; border-top: 1.5px solid var(--inchiostro); border-bottom: 1.5px solid var(--inchiostro); font-family: var(--serif); font-size: 17px; line-height: 1.3; }
 .pungiglione b { font-family: var(--slab); font-weight: 400; font-size: 17px; letter-spacing: .01em; }
 .pungiglione b.rosso { color: var(--magenta); }
